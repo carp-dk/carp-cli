@@ -91,43 +91,115 @@ macro_rules! icon {
     };
 }
 
-icon!(/// The app itself, on the header badge.
-    app, "◈", "🔬");
-icon!(/// Study list and study screen.
-    study, "▦", "📋");
-icon!(/// Participants.
-    participants, "◍", "👥");
-icon!(/// Deployments and participant groups.
-    deployments, "▣", "📱");
-icon!(/// Researchers and assistants.
-    staff, "✦", "🎓");
-icon!(/// Uploaded study files.
-    files, "▤", "📁");
-icon!(/// Data exports.
-    exports, "⇩", "📦");
-icon!(/// Transfers.
-    downloads, "⇓", "📥");
-icon!(/// Keys and help.
-    help, "?", "❓");
+icon!(
+    /// The app itself, on the header badge.
+    app,
+    "◈",
+    "🔬"
+);
+icon!(
+    /// Study list and study screen.
+    study,
+    "▦",
+    "📋"
+);
+icon!(
+    /// Participants.
+    participants,
+    "◍",
+    "👥"
+);
+icon!(
+    /// Deployments and participant groups.
+    deployments,
+    "▣",
+    "📱"
+);
+icon!(
+    /// Researchers and assistants.
+    staff,
+    "✦",
+    "🎓"
+);
+icon!(
+    /// Uploaded study files.
+    files,
+    "▤",
+    "📁"
+);
+icon!(
+    /// Data exports.
+    exports,
+    "⇩",
+    "📦"
+);
+icon!(
+    /// Transfers.
+    downloads,
+    "⇓",
+    "📥"
+);
+icon!(
+    /// Keys and help.
+    help,
+    "?",
+    "❓"
+);
 
-icon!(/// Finished, available, registered.
-    ok, "✓", "✅");
-icon!(/// Failed.
-    error, "✗", "❌");
-icon!(/// Working on it.
-    pending, "⟳", "⏳");
-icon!(/// Waiting on someone else.
-    waiting, "◌", "📨");
-icon!(/// Running.
-    running, "▶", "🟢");
-icon!(/// Finished with, no longer live.
-    stopped, "■", "🔴");
-icon!(/// Not set, not started, unknown.
-    idle, "○", "⚪");
-icon!(/// Ready but not yet live.
-    partial, "◐", "🟡");
-icon!(/// Something optional.
-    optional, "◦", "➖");
+icon!(
+    /// Finished, available, registered.
+    ok,
+    "✓",
+    "✅"
+);
+icon!(
+    /// Failed.
+    error,
+    "✗",
+    "❌"
+);
+icon!(
+    /// Working on it.
+    pending,
+    "⟳",
+    "⏳"
+);
+icon!(
+    /// Waiting on someone else.
+    waiting,
+    "◌",
+    "📨"
+);
+icon!(
+    /// Running.
+    running,
+    "▶",
+    "🟢"
+);
+icon!(
+    /// Finished with, no longer live.
+    stopped,
+    "■",
+    "🔴"
+);
+icon!(
+    /// Not set, not started, unknown.
+    idle,
+    "○",
+    "⚪"
+);
+icon!(
+    /// Ready but not yet live.
+    partial,
+    "◐",
+    "🟡"
+);
+icon!(
+    /// Something optional.
+    optional,
+    "◦",
+    "➖"
+);
 
 /// Stage of a study, as reported by [`carp_client::api::models::StudyOverview`].
 pub fn study_stage(stage: &str) -> &'static str {
