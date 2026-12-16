@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `carp files download` and `CarpClient::download_file` now stream directly from `GET /api/studies/{study-id}/files/{id}/download` instead of making an extra metadata lookup first.
 - `carp export create --deployment` now accepts at most one deployment ID, matching CAWS 2.7 (export either the whole study or a single deployment).
 - Studio device, measure, sampling, and trigger forms now use direct text entry instead of vocabulary pickers.
+- Minimum supported Python version for `carp-cli` wheels raised from 3.9 to 3.11 (`abi3-py311`).
 
 ### Removed
 

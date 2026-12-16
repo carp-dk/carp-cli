@@ -9,7 +9,7 @@ build-backend = "maturin"
 name = "carp-cli"
 description = "Read Copenhagen Research Platform study data from Python"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Alireza Hajebrahimi", email = "support@carp.dk" }]
 classifiers = [

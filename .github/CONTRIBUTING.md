@@ -92,12 +92,10 @@ feature exists for maturin, not for you.
 `carp-protocol`'s are the documentation people read first, so they are run on
 their own.
 
-The documentation build needs nightly, for `doc_cfg` — without it the
-`tui`-gated modules are simply missing from the docs rather than marked as
-conditional:
+Documentation is built with warnings denied on stable:
 
 ```sh
-RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo +nightly doc --workspace --no-deps
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 ```
 
 The workflows are linted too, since a mistake in `release.yml` is otherwise
@@ -129,9 +127,9 @@ pytest tests
 extension module can compile and still fail to load, so the test that matters
 most is the first `import carp`.
 
-The wheels are `abi3-py39`: one wheel per platform, loadable by every CPython
-from 3.9 up. If you touch the pyo3 surface, keep it inside abi3 — CI builds on
-3.12 and then imports the result on 3.9 to make sure the promise holds.
+The wheels are `abi3-py311`: one wheel per platform, loadable by every CPython
+from 3.11 up. If you touch the pyo3 surface, keep it inside abi3 — CI builds on
+3.14 and then imports the result on 3.11 to make sure the promise holds.
 
 More about the module itself is in
 [`packages/carp-python/README.md`](../packages/carp-python/README.md).

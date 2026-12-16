@@ -52,7 +52,7 @@ jobs:
 
   clippy:
     name: clippy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -98,7 +98,7 @@ jobs:
   # and what the Python wheel's dependency tree relies on.
   cli-only:
     name: cli without the browser
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -130,9 +130,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: python-${{ matrix.os }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Build the wheel
         uses: PyO3/maturin-action@v1
@@ -148,20 +149,21 @@ jobs:
           set -euo pipefail
           # By distribution name, from the wheel just built and nothing else,
           # so a stale or public `carp-cli` cannot satisfy it.
-          pip install --find-links dist --no-index carp-cli
-          pip install pytest pandas
-          pytest tests -q
+          py=$(python -c 'import sys; print(sys.executable)')
+          uv pip install --system --python "$py" --find-links dist --no-index carp-cli
+          uv pip install --system --python "$py" pytest pandas
+          python -m pytest tests -q
 
-      # The wheel is tagged cp39-abi3, which promises every CPython from 3.9 up
-      # can load it. It was built against 3.12, so the promise is only worth
+      # The wheel is tagged cp311-abi3, which promises every CPython from 3.11
+      # up can load it. It was built against 3.14, so the promise is only worth
       # anything if something actually tries the other end of the range.
       - name: It loads on the oldest Python it claims
         if: runner.os == 'Linux'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.9"
+          python-version: "3.11"
 
-      - name: Import the 3.12-built wheel on 3.9
+      - name: Import the 3.14-built wheel on 3.11
         if: runner.os == 'Linux'
         shell: bash
         working-directory: packages/carp-python
@@ -169,28 +171,29 @@ jobs:
           set -euo pipefail
           python --version
           shopt -s nullglob
-          abi3=(dist/*cp39-abi3*.whl)
+          abi3=(dist/*cp311-abi3*.whl)
           if [ ${#abi3[@]} -eq 0 ]; then
-            echo "::error::no cp39-abi3 wheel - abi3-py39 is not taking effect"
+            echo "::error::no cp311-abi3 wheel - abi3-py311 is not taking effect"
             ls -la dist/
             exit 1
           fi
-          pip install --find-links dist --no-index carp-cli
+          py=$(python -c 'import sys; print(sys.executable)')
+          uv pip install --system --python "$py" --find-links dist --no-index carp-cli
           python -c "
           import carp
           assert carp.Client(env='test').server == 'https://test.carp.dk'
           print('the abi3 wheel loads on', __import__('sys').version.split()[0])
           "
 
-  # Rustdoc on nightly, for doc_cfg: without it the `tui`-gated modules are
-  # simply missing from the docs rather than marked as conditional.
+  # Rustdoc on stable: every crate documents with default features (`tui` on),
+  # and avoiding floating nightly keeps transitive crates from breaking doc CI.
   doc:
     name: doc
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo doc --workspace --no-deps
+      - run: cargo doc --workspace --no-deps --locked
         env:
-          RUSTDOCFLAGS: --cfg docsrs -D warnings
+          RUSTDOCFLAGS: -D warnings

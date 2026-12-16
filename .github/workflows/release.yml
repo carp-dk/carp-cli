@@ -307,8 +307,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The Python extension module, one wheel per platform. `abi3-py39` means each
-  # wheel is loadable by every CPython from 3.9 up, so the matrix is platforms
+  # The Python extension module, one wheel per platform. `abi3-py311` means each
+  # wheel is loadable by every CPython from 3.11 up, so the matrix is platforms
   # rather than platforms × interpreter versions.
   wheels:
     name: wheel ${{ matrix.target }}
@@ -339,9 +339,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: matrix.target != 'x86_64-apple-darwin'
 
       - name: Build the wheel
         uses: PyO3/maturin-action@v1
@@ -361,9 +363,10 @@ jobs:
         working-directory: packages/carp-python
         run: |
           set -euo pipefail
-          pip install --find-links dist --no-index carp-cli
-          pip install pytest pandas
-          pytest tests -q
+          py=$(python -c 'import sys; print(sys.executable)')
+          uv pip install --system --python "$py" --find-links dist --no-index carp-cli
+          uv pip install --system --python "$py" pytest pandas
+          python -m pytest tests -q
 
       - uses: actions/upload-artifact@v4
         with:
@@ -386,9 +389,9 @@ jobs:
       # is pinned rather than left to whatever the runner image happens to
       # ship this month.
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Build the sdist
         uses: PyO3/maturin-action@v1

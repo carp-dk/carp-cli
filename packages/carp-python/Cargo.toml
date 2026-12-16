@@ -27,9 +27,9 @@ serde.workspace = true
 serde_json.workspace = true
 tokio = { version = "1", features = ["rt-multi-thread"] }
 
-# abi3 builds one wheel per platform that every Python from 3.9 up can load,
+# abi3 builds one wheel per platform that every Python from 3.11 up can load,
 # rather than one per interpreter version.
-pyo3 = { version = "0.27", features = ["abi3-py39", "chrono"] }
+pyo3 = { version = "0.27", features = ["abi3-py311", "chrono"] }
 pythonize = "0.27"
 
 [features]
