@@ -65,6 +65,9 @@ pub enum KnownStep {
         identifier: String,
         /// The question itself. Often a localisation key.
         title: String,
+        /// Optional helper text shown beneath the question.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        footnote: Option<String>,
         /// Whether it may be left unanswered.
         #[serde(default)]
         optional: bool,
@@ -186,6 +189,7 @@ impl RpStep {
         Self::Known(Box::new(KnownStep::Question {
             identifier: identifier.into(),
             title: title.into(),
+            footnote: None,
             optional: false,
             answer_format,
             auto_skip: false,

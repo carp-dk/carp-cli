@@ -6,7 +6,7 @@ root `Cargo.toml`, so they cannot drift apart.
 | Channel | What | Name |
 | --- | --- | --- |
 | GitHub Releases | the `carp` binary, one archive per platform | `carp-<version>-<target>.tar.gz` |
-| crates.io | the binary crate and its three libraries | [`carp-dk`](https://crates.io/crates/carp-dk), `carp-client`, `carp-protocol`, `carp-catalog` |
+| crates.io | the binary crate and its two libraries | [`carp-dk`](https://crates.io/crates/carp-dk), `carp-client`, `carp-protocol` |
 | PyPI | the Python extension module | [`carp-cli`](https://pypi.org/p/carp-cli) |
 | Homebrew | a formula naming the release's own archives | [`carp-dk/tap/carp`](https://github.com/carp-dk/homebrew-tap) |
 
@@ -65,7 +65,7 @@ published unsigned and users must clear the quarantine attribute by hand. See
 
 Every crate and the Python package share one version, from
 `[workspace.package]`. That is a deliberate simplification, not an accident: it
-means a bug fix in `carp-protocol` bumps `carp-dk` too, and all four go out
+means a bug fix in `carp-protocol` bumps `carp-dk` too, and all three go out
 together.
 
 The cost is version churn in the libraries. If `carp-protocol` ever gains

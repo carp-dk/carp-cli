@@ -21,10 +21,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::node::UnknownNode;
 
-/// The CAMS extension block of a protocol.
+/// The CAMS extension block of a protocol (`SmartphoneApplicationData`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ApplicationData {
+    /// Version tag set by CAWS when the protocol is uploaded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protocol_version_tag: Option<String>,
     /// Protocol API level the study app should read this document as, e.g.
     /// `"2.0"`. Absent on protocols written before the level was introduced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -38,6 +41,12 @@ pub struct ApplicationData {
     /// Where collected data is written. Absent means the app's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data_end_point: Option<DataEndPoint>,
+    /// Privacy schema name (e.g. `"DEFAULT"`), if privacy transforms are enabled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub privacy_schema_name: Option<String>,
+    /// Extra app-specific key/value data copied into deployments.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_data: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
 /// How a study presents itself to a participant.
@@ -138,7 +147,7 @@ pub enum KnownDataEndPoint {
         r#type: String,
         #[serde(default = "carp_data_format")]
         data_format: String,
-        /// `"stream"`, `"datapoint"` or `"file"`.
+        /// `"stream"` (the default in `carp_backend` 3.0) or `"file"`.
         upload_method: String,
         name: String,
         /// Capital `F`, which `rename_all = "camelCase"` would not produce.
@@ -162,6 +171,22 @@ pub enum KnownDataEndPoint {
         #[serde(default = "carp_data_format")]
         data_format: String,
     },
+    /// Store measurements in local JSON files (`FileDataEndPoint` in CAMS).
+    #[serde(rename = "FileDataEndPoint", rename_all = "camelCase")]
+    File {
+        #[serde(default = "file_endpoint")]
+        r#type: String,
+        #[serde(default = "carp_data_format")]
+        data_format: String,
+        #[serde(default = "default_file_buffer_size")]
+        buffer_size: i64,
+        #[serde(default = "yes")]
+        zip: bool,
+        #[serde(default)]
+        encrypt: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        public_key: Option<String>,
+    },
 }
 
 fn caws() -> String {
@@ -170,6 +195,14 @@ fn caws() -> String {
 
 fn sqlite() -> String {
     "SQLITE".to_owned()
+}
+
+fn file_endpoint() -> String {
+    "FILE".to_owned()
+}
+
+fn default_file_buffer_size() -> i64 {
+    500 * 1000
 }
 
 fn carp_data_format() -> String {
@@ -208,6 +241,7 @@ impl DataEndPoint {
                 ..
             }) => format!("{name} ({upload_method})"),
             Self::Known(KnownDataEndPoint::SqLite { .. }) => "local SQLite database".to_owned(),
+            Self::Known(KnownDataEndPoint::File { .. }) => "local JSON files".to_owned(),
             Self::Unknown(node) => node.short_type().to_owned(),
         }
     }

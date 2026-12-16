@@ -22,6 +22,7 @@ impl KnownDevice {
             Self::Smartphone { core, .. }
             | Self::Cams2Smartphone { core, .. }
             | Self::WebBrowser { core, .. }
+            | Self::CustomProtocolDevice { core, .. }
             | Self::LocationService { core, .. }
             | Self::Cams2LocationService { core, .. }
             | Self::HealthService { core }
@@ -43,6 +44,7 @@ impl KnownDevice {
             Self::Smartphone { core, .. }
             | Self::Cams2Smartphone { core, .. }
             | Self::WebBrowser { core, .. }
+            | Self::CustomProtocolDevice { core, .. }
             | Self::LocationService { core, .. }
             | Self::Cams2LocationService { core, .. }
             | Self::HealthService { core }
@@ -126,6 +128,7 @@ impl KnownDevice {
             Self::Smartphone { .. } => K::Smartphone,
             Self::Cams2Smartphone { .. } => K::Cams2Smartphone,
             Self::WebBrowser { .. } => K::WebBrowser,
+            Self::CustomProtocolDevice { .. } => K::CustomProtocolDevice,
             Self::LocationService { .. } => K::LocationService,
             Self::Cams2LocationService { .. } => K::Cams2LocationService,
             Self::HealthService { .. } => K::HealthService,

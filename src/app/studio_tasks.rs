@@ -9,9 +9,7 @@
 //! Background work for the protocol editor.
 //!
 //! Everything here is spawned and answers with a [`Message`], so the editor
-//! never blocks on a network request or a disk write. That matters most for
-//! the catalogue sync, which fetches a dozen files and would otherwise freeze
-//! the interface for a second or two.
+//! never blocks on a network request or a disk write.
 
 use std::path::PathBuf;
 
@@ -22,65 +20,6 @@ use carp_protocol::StudyProtocol;
 use crate::app::message::Message;
 use carp_client::api::CarpClient;
 use carp_client::api::endpoints::protocols;
-
-/// Load the stored catalogue, without touching the network.
-///
-/// Called at startup. A missing catalogue is not an error: the editor works
-/// without one, offering no suggestions until a sync is asked for.
-pub fn load_catalog(data_dir: PathBuf, tx: UnboundedSender<Message>) {
-    tokio::spawn(async move {
-        let snapshot = carp_catalog::sync::load_snapshot(&data_dir).await;
-        let message = match snapshot {
-            Ok(snapshot) => {
-                let catalog = carp_catalog::derive::catalog(&snapshot);
-                Message::CatalogLoaded {
-                    catalog: Box::new(catalog),
-                    snapshot: Some(Box::new(snapshot)),
-                }
-            }
-            Err(carp_catalog::Error::Missing) => Message::CatalogMissing,
-            Err(error) => Message::CatalogFailed(error.to_string()),
-        };
-        let _ = tx.send(message);
-    });
-}
-
-/// Download the upstream protocols and rebuild the catalogue.
-pub fn sync_catalog(data_dir: PathBuf, tx: UnboundedSender<Message>) {
-    tokio::spawn(async move {
-        let message = match carp_catalog::sync::sync(&data_dir).await {
-            Ok(report) => {
-                let summary = report.summary();
-                // The snapshot is re-read rather than returned by the sync,
-                // because the sync's report carries the derived catalogue but
-                // not the documents the templates need.
-                let snapshot = carp_catalog::sync::load_snapshot(&data_dir).await.ok();
-                let _ = tx.send(Message::Notice(summary));
-                Message::CatalogLoaded {
-                    catalog: Box::new(report.catalog),
-                    snapshot: snapshot.map(Box::new),
-                }
-            }
-            Err(error) => Message::CatalogFailed(error.to_string()),
-        };
-        let _ = tx.send(message);
-    });
-}
-
-/// Ask whether upstream has moved, without changing anything.
-///
-/// Runs once at startup. The answer is shown in the Catalog tab; the
-/// catalogue itself is only replaced when a sync is asked for, so a value
-/// cannot vanish from a picker while it is open.
-pub fn check_for_updates(data_dir: PathBuf, tx: UnboundedSender<Message>) {
-    tokio::spawn(async move {
-        // A failure here is silent: an offline machine should not be told
-        // about its network every time the editor opens.
-        if let Ok(Some(commit)) = carp_catalog::sync::check_for_updates(&data_dir).await {
-            let _ = tx.send(Message::CatalogUpdateAvailable(Box::new(commit)));
-        }
-    });
-}
 
 /// Write a protocol to disk.
 pub fn save_protocol(protocol: StudyProtocol, path: PathBuf, tx: UnboundedSender<Message>) {

@@ -1,200 +1,619 @@
 {
- "applicationData": {
-  "studyDescription": {
-   "__type": "StudyDescription",
-   "title": "study.description.title",
-   "description": "study.description.description",
-   "purpose": "study.description.purpose",
-   "studyDescriptionUrl": "study.description.url",
-   "privacyPolicyUrl": "study.description.privacy",
-   "responsible": {
-    "__type": "StudyResponsible",
-    "id": "study.responsible.id",
-    "name": "study.responsible.name",
-    "title": "study.responsible.title",
-    "email": "study.responsible.email",
-    "address": "study.responsible.address",
-    "affiliation": "study.responsible.affiliation"
-   }
-  },
-  "dataEndPoint": {
-   "__type": "CarpDataEndPoint",
-   "type": "CAWS",
-   "dataFormat": "dk.cachet.carp",
-   "uploadMethod": "stream",
-   "name": "CARP Web Service",
-   "onlyUploadOnWiFi": false,
-   "uploadInterval": 10,
-   "deleteWhenUploaded": false,
-   "compress": true
-  }
- },
- "id": "1b52ff88-2d91-4e13-8759-aa6316537567",
- "createdOn": "2026-06-10T14:01:34.491725Z",
- "version": 0,
- "description": "study.description.description",
- "ownerId": "979b408d-784e-4b1b-bb1e-ff9204e072f3",
- "name": "CARP Neuropathy Tracker Protocol",
- "participantRoles": [
-  {
-   "role": "Participant",
-   "isOptional": false
-  }
- ],
- "primaryDevices": [
-  {
-   "__type": "dk.cachet.carp.common.application.devices.Smartphone",
-   "roleName": "Neuropathy Tracker",
-   "isOptional": false,
-   "defaultSamplingConfiguration": {},
-   "isPrimaryDevice": true
-  }
- ],
- "connectedDevices": [],
- "connections": [],
- "assignedDevices": {},
- "tasks": [
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #7",
-   "measures": [
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.error"
+  "applicationData": {
+    "protocolApiLevel": "2.0",
+    "applicationName": "neuropathy_tracker",
+    "studyDescription": {
+      "__type": "StudyDescription",
+      "title": "study.description.title",
+      "description": "study.description.description",
+      "purpose": "study.description.purpose",
+      "studyDescriptionUrl": "study.description.url",
+      "privacyPolicyUrl": "study.description.privacy",
+      "responsible": {
+        "__type": "StudyResponsible",
+        "id": "study.responsible.id",
+        "name": "study.responsible.name",
+        "title": "study.responsible.title",
+        "email": "study.responsible.email",
+        "address": "study.responsible.address",
+        "affiliation": "study.responsible.affiliation"
+      }
     },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.triggeredtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
+    "dataEndPoint": {
+      "__type": "CarpDataEndPoint",
+      "type": "CAWS",
+      "dataFormat": "dk.cachet.carp",
+      "uploadMethod": "stream",
+      "name": "CARP Web Service",
+      "onlyUploadOnWiFi": false,
+      "uploadInterval": 10,
+      "deleteWhenUploaded": false,
+      "compress": true
     }
-   ]
   },
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.AppTask",
-   "name": "Neuropathy Assessment",
-   "measures": [
+  "id": "1b52ff88-2d91-4e13-8759-aa6316537567",
+  "createdOn": "2026-06-10T14:01:34.491725Z",
+  "version": 0,
+  "ownerId": "979b408d-784e-4b1b-bb1e-ff9204e072f3",
+  "name": "CARP Neuropathy Tracker Protocol",
+  "participantRoles": [
     {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.survey"
+      "role": "Participant",
+      "isOptional": false
     }
-   ],
-   "type": "survey",
-   "title": "Neuropathy Task - Graded",
-   "description": "General Symptoms, Pin-prick Sensation, Allodynia/Hyperalgesia, Large Fiber Sensation, and Motor Examination.",
-   "instructions": "",
-   "minutesToComplete": 10,
-   "notification": false
-  },
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.AppTask",
-   "name": "Neuropathic Pain Assessment",
-   "measures": [
+  ],
+  "primaryDevices": [
     {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.survey"
+      "__type": "dk.carp.cams.devices.Smartphone",
+      "roleName": "Neuropathy Tracker",
+      "isOptional": false,
+      "defaultSamplingConfiguration": {},
+      "isPrimaryDevice": true
     }
-   ],
-   "type": "survey",
-   "title": "Neuropathy Task - Optional",
-   "description": "Neuropathic Pain Assessment and Comments",
-   "instructions": "",
-   "minutesToComplete": 5,
-   "notification": false
-  }
- ],
- "triggers": {
-  "0": {
-   "__type": "dk.cachet.carp.common.application.triggers.NoOpTrigger",
-   "sourceDeviceRoleName": "Neuropathy Tracker"
+  ],
+  "connectedDevices": [],
+  "connections": [],
+  "assignedDevices": {},
+  "tasks": [
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+      "name": "Monitoring Neuropathy Tracker",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.error"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.triggeredtask"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedtask"
+        }
+      ]
+    },
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
+      "name": "Neuropathy Assessment",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.survey"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedapptask.survey"
+        }
+      ],
+      "type": "survey",
+      "title": "Neuropathy Task - Graded",
+      "description": "General Symptoms, Pin-prick Sensation, Allodynia/Hyperalgesia, Large Fiber Sensation, and Motor Examination.",
+      "instructions": "",
+      "minutesToComplete": 10,
+      "notification": false,
+      "rpTask": {
+        "__type": "RPOrderedTask",
+        "identifier": "neuropathy_assessment",
+        "closeAfterFinished": true,
+        "steps": [
+          {
+            "__type": "RPInstructionStep",
+            "identifier": "neuropathy_assessment_instruction",
+            "title": "Neuropathy Task - Graded",
+            "text": "General Symptoms, Pin-prick Sensation, Allodynia/Hyperalgesia, Large Fiber Sensation, and Motor Examination.",
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
+      "name": "Neuropathic Pain Assessment",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.survey"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedapptask.survey"
+        }
+      ],
+      "type": "survey",
+      "title": "Neuropathy Task - Optional",
+      "description": "Neuropathic Pain Assessment and Comments",
+      "instructions": "",
+      "minutesToComplete": 5,
+      "notification": false,
+      "rpTask": {
+        "__type": "RPOrderedTask",
+        "identifier": "neuropathic_pain_assessment",
+        "closeAfterFinished": true,
+        "steps": [
+          {
+            "__type": "RPInstructionStep",
+            "identifier": "neuropathic_pain_assessment_instruction",
+            "title": "Neuropathy Task - Optional",
+            "text": "Neuropathic Pain Assessment and Comments",
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
+      "name": "Symptoms Survey",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.survey"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedapptask.survey"
+        }
+      ],
+      "type": "survey",
+      "title": "survey.symptoms.title",
+      "description": "survey.symptoms.description",
+      "instructions": "",
+      "minutesToComplete": 2,
+      "notification": false,
+      "rpTask": {
+        "__type": "RPOrderedTask",
+        "identifier": "neuropathy_survey_symptoms",
+        "closeAfterFinished": false,
+        "steps": [
+          {
+            "__type": "RPInstructionStep",
+            "identifier": "symptoms_intro",
+            "title": "survey.symptoms.title",
+            "text": "survey.symptoms.instructions",
+            "optional": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "symptoms_frequency",
+            "title": "survey.symptoms.frequency.title",
+            "optional": false,
+            "answerFormat": {
+              "__type": "RPChoiceAnswerFormat",
+              "questionType": "SingleChoice",
+              "choices": [
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.frequency.never",
+                  "value": 0,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.frequency.sometimes",
+                  "value": 1,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.frequency.often",
+                  "value": 2,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.frequency.always",
+                  "value": 3,
+                  "isFreeText": false
+                }
+              ],
+              "answerStyle": "SingleChoice"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "symptoms_locations",
+            "title": "survey.symptoms.locations.title",
+            "optional": true,
+            "footnote": "survey.symptoms.locations.help",
+            "answerFormat": {
+              "__type": "RPChoiceAnswerFormat",
+              "questionType": "MultipleChoice",
+              "choices": [
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.locations.left_hand",
+                  "value": 0,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.locations.right_hand",
+                  "value": 1,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.locations.left_foot",
+                  "value": 2,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.symptoms.locations.right_foot",
+                  "value": 3,
+                  "isFreeText": false
+                }
+              ],
+              "answerStyle": "MultipleChoice"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "symptoms_discomfort",
+            "title": "survey.symptoms.discomfort.title",
+            "optional": false,
+            "footnote": "survey.symptoms.discomfort.help",
+            "answerFormat": {
+              "__type": "RPSliderAnswerFormat",
+              "minValue": 0.0,
+              "maxValue": 10.0,
+              "divisions": 10,
+              "prefix": "",
+              "suffix": "survey.common.out_of_ten",
+              "questionType": "Scale"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "symptoms_notes",
+            "title": "survey.common.notes.title",
+            "optional": true,
+            "answerFormat": {
+              "__type": "RPTextAnswerFormat",
+              "hintText": "survey.common.notes.hint",
+              "autoFocus": false,
+              "disableHelpers": false,
+              "questionType": "Text"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPCompletionStep",
+            "identifier": "symptoms_complete",
+            "title": "survey.common.completion.title",
+            "text": "survey.common.completion.text",
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
+      "name": "Activities Survey",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.survey"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedapptask.survey"
+        }
+      ],
+      "type": "survey",
+      "title": "survey.activities.title",
+      "description": "survey.activities.description",
+      "instructions": "",
+      "minutesToComplete": 2,
+      "expire": 3600000000,
+      "notification": true,
+      "rpTask": {
+        "__type": "RPOrderedTask",
+        "identifier": "neuropathy_survey_activities",
+        "closeAfterFinished": false,
+        "steps": [
+          {
+            "__type": "RPInstructionStep",
+            "identifier": "activities_intro",
+            "title": "survey.activities.title",
+            "text": "survey.activities.instructions",
+            "optional": false
+          },
+          {
+            "__type": "RPFormStep",
+            "identifier": "activities_form",
+            "title": "survey.activities.form.title",
+            "optional": false,
+            "answerFormat": {
+              "__type": "RPFormAnswerFormat",
+              "questionType": "Form"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false,
+            "questions": [
+              {
+                "__type": "RPQuestionStep",
+                "identifier": "activities_minutes",
+                "title": "survey.activities.minutes.title",
+                "optional": false,
+                "answerFormat": {
+                  "__type": "RPIntegerAnswerFormat",
+                  "minValue": 0,
+                  "maxValue": 1440,
+                  "suffix": "survey.common.minutes",
+                  "questionType": "Integer"
+                },
+                "autoSkip": false,
+                "timeout": 0,
+                "autoFocus": false
+              },
+              {
+                "__type": "RPQuestionStep",
+                "identifier": "activities_sleep",
+                "title": "survey.activities.sleep.title",
+                "optional": false,
+                "answerFormat": {
+                  "__type": "RPDoubleAnswerFormat",
+                  "minValue": 0.0,
+                  "maxValue": 24.0,
+                  "suffix": "survey.common.hours",
+                  "questionType": "Double"
+                },
+                "autoSkip": false,
+                "timeout": 0,
+                "autoFocus": false
+              }
+            ],
+            "saveResultsOnAutoSkip": false,
+            "forceWait": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "activities_date",
+            "title": "survey.activities.date.title",
+            "optional": true,
+            "answerFormat": {
+              "__type": "RPDateTimeAnswerFormat",
+              "questionType": "Date",
+              "dateTimeAnswerStyle": "Date"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPCompletionStep",
+            "identifier": "activities_complete",
+            "title": "survey.common.completion.title",
+            "text": "survey.common.completion.text",
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
+      "name": "Evening Survey",
+      "measures": [
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.survey"
+        },
+        {
+          "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+          "type": "dk.cachet.carp.completedapptask.survey"
+        }
+      ],
+      "type": "survey",
+      "title": "survey.evening.title",
+      "description": "survey.evening.description",
+      "instructions": "",
+      "minutesToComplete": 1,
+      "expire": 43200000000,
+      "notification": true,
+      "rpTask": {
+        "__type": "RPNavigableOrderedTask",
+        "identifier": "neuropathy_survey_evening",
+        "closeAfterFinished": false,
+        "steps": [
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "evening_affected",
+            "title": "survey.evening.affected.title",
+            "optional": false,
+            "answerFormat": {
+              "__type": "RPChoiceAnswerFormat",
+              "questionType": "SingleChoice",
+              "choices": [
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.common.no",
+                  "value": 0,
+                  "isFreeText": false
+                },
+                {
+                  "__type": "RPChoice",
+                  "text": "survey.common.yes",
+                  "value": 1,
+                  "isFreeText": false
+                }
+              ],
+              "answerStyle": "SingleChoice"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPQuestionStep",
+            "identifier": "evening_impact",
+            "title": "survey.evening.impact.title",
+            "optional": false,
+            "footnote": "survey.evening.impact.help",
+            "answerFormat": {
+              "__type": "RPSliderAnswerFormat",
+              "minValue": 0.0,
+              "maxValue": 10.0,
+              "divisions": 10,
+              "prefix": "",
+              "suffix": "survey.common.out_of_ten",
+              "questionType": "Scale"
+            },
+            "autoSkip": false,
+            "timeout": 0,
+            "autoFocus": false
+          },
+          {
+            "__type": "RPCompletionStep",
+            "identifier": "evening_complete",
+            "title": "survey.common.completion.title",
+            "text": "survey.common.completion.text",
+            "optional": false
+          }
+        ],
+        "stepNavigationRules": {
+          "evening_affected": {
+            "__type": "RPStepJumpRule",
+            "answerMap": {
+              "0": "evening_complete"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": {
+    "0": {
+      "__type": "dk.cachet.carp.common.application.triggers.NoOpTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker"
+    },
+    "1": {
+      "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker"
+    },
+    "2": {
+      "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker"
+    },
+    "3": {
+      "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker"
+    },
+    "4": {
+      "__type": "dk.cachet.carp.common.application.triggers.DelayedTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker",
+      "delay": 120000000
+    },
+    "5": {
+      "__type": "dk.cachet.carp.common.application.triggers.RecurrentScheduledTrigger",
+      "sourceDeviceRoleName": "Neuropathy Tracker",
+      "type": "daily",
+      "time": {
+        "hour": 20,
+        "minute": 0,
+        "second": 0
+      },
+      "separationCount": 0
+    }
   },
-  "1": {
-   "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
-   "sourceDeviceRoleName": "Neuropathy Tracker"
-  },
-  "2": {
-   "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
-   "sourceDeviceRoleName": "Neuropathy Tracker"
-  }
- },
- "taskControls": [
-  {
-   "triggerId": 0,
-   "taskName": "Task #7",
-   "destinationDeviceRoleName": "Neuropathy Tracker",
-   "control": "Start"
-  },
-  {
-   "triggerId": 1,
-   "taskName": "Neuropathy Assessment",
-   "destinationDeviceRoleName": "Neuropathy Tracker",
-   "control": "Start"
-  },
-  {
-   "triggerId": 2,
-   "taskName": "Neuropathic Pain Assessment",
-   "destinationDeviceRoleName": "Neuropathy Tracker",
-   "control": "Start"
-  }
- ],
- "expectedParticipantData": [
-  {
-   "attribute": {
-    "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
-    "inputDataType": "dk.carp.webservices.input.full_name"
-   },
-   "assignedTo": {
-    "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
-    "roleNames": [
-     "Participant"
-    ]
-   }
-  },
-  {
-   "attribute": {
-    "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
-    "inputDataType": "dk.cachet.carp.input.sex"
-   },
-   "assignedTo": {
-    "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
-    "roleNames": [
-     "Participant"
-    ]
-   }
-  },
-  {
-   "attribute": {
-    "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
-    "inputDataType": "dk.carp.webservices.input.ssn"
-   },
-   "assignedTo": {
-    "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
-    "roleNames": [
-     "Participant"
-    ]
-   }
-  },
-  {
-   "attribute": {
-    "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
-    "inputDataType": "dk.carp.webservices.input.informed_consent"
-   },
-   "assignedTo": {
-    "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
-    "roleNames": [
-     "Participant"
-    ]
-   }
-  }
- ]
+  "taskControls": [
+    {
+      "triggerId": 0,
+      "taskName": "Monitoring Neuropathy Tracker",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    },
+    {
+      "triggerId": 1,
+      "taskName": "Neuropathy Assessment",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    },
+    {
+      "triggerId": 2,
+      "taskName": "Neuropathic Pain Assessment",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    },
+    {
+      "triggerId": 3,
+      "taskName": "Symptoms Survey",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    },
+    {
+      "triggerId": 4,
+      "taskName": "Activities Survey",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    },
+    {
+      "triggerId": 5,
+      "taskName": "Evening Survey",
+      "destinationDeviceRoleName": "Neuropathy Tracker",
+      "control": "Start"
+    }
+  ],
+  "expectedParticipantData": [
+    {
+      "attribute": {
+        "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
+        "inputDataType": "dk.carp.webservices.input.full_name"
+      },
+      "assignedTo": {
+        "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
+        "roleNames": [
+          "Participant"
+        ]
+      }
+    },
+    {
+      "attribute": {
+        "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
+        "inputDataType": "dk.cachet.carp.input.sex"
+      },
+      "assignedTo": {
+        "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
+        "roleNames": [
+          "Participant"
+        ]
+      }
+    },
+    {
+      "attribute": {
+        "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
+        "inputDataType": "dk.carp.webservices.input.ssn"
+      },
+      "assignedTo": {
+        "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
+        "roleNames": [
+          "Participant"
+        ]
+      }
+    },
+    {
+      "attribute": {
+        "__type": "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute",
+        "inputDataType": "dk.carp.webservices.input.informed_consent"
+      },
+      "assignedTo": {
+        "__type": "dk.cachet.carp.common.application.users.AssignedTo.Roles",
+        "roleNames": [
+          "Participant"
+        ]
+      }
+    }
+  ]
 }

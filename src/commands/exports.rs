@@ -73,28 +73,20 @@ async fn create(
     active_only: bool,
     wait: bool,
 ) -> Result<()> {
-    // The set of exports before the request, so the new one can be told from
-    // the ones already there. The server does not return the id it created.
-    let before: Vec<String> = exports::list(&session.client, study)
-        .await?
-        .into_iter()
-        .map(|export| export.id)
-        .collect();
+    if deployments.len() > 1 {
+        return Err(eyre!(
+            "CAWS supports exporting either the whole study or a single deployment (got {} deployment ids)",
+            deployments.len()
+        ));
+    }
 
     let request = SummaryExportRequest {
         deployment_ids: (!deployments.is_empty())
             .then(|| deployments.iter().cloned().map(CarpUuid::new).collect()),
         active_deployments_only: active_only.then_some(true),
     };
-    exports::request_summary(&session.client, study, &request).await?;
+    let created = exports::request_summary(&session.client, study, &request).await?;
     output::note("export requested; the server is packaging it");
-
-    let Some(created) = appeared(session, study, &before).await? else {
-        // Requested successfully but not yet listed. Not a failure: it will
-        // appear. Say so rather than inventing a row.
-        output::note("it is not listed yet - `carp export list` will show it shortly");
-        return Ok(());
-    };
 
     if !wait {
         return output::rows(std::slice::from_ref(&created), session.format);
@@ -102,14 +94,6 @@ async fn create(
 
     let ready = poll_until_ready(session, study, &created.id).await?;
     output::rows(std::slice::from_ref(&ready), session.format)
-}
-
-/// The export in the study's list that was not there before.
-async fn appeared(session: &Session, study: &str, before: &[String]) -> Result<Option<Export>> {
-    Ok(exports::list(&session.client, study)
-        .await?
-        .into_iter()
-        .find(|export| !before.contains(&export.id)))
 }
 
 async fn poll_until_ready(session: &Session, study: &str, export_id: &str) -> Result<Export> {

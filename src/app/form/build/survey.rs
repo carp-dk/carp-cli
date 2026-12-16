@@ -11,7 +11,7 @@
 use carp_protocol::Measure;
 use carp_protocol::survey::{KnownStep, RpStep};
 
-use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Field, FieldValue, Form, Subject};
 
 use super::optional_field;
 
@@ -184,12 +184,9 @@ pub fn measure(task: &str, index: usize, measure: &Measure) -> Form {
             Field::new(
                 "type",
                 "Data type",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::MeasureTypes,
-                    value: measure.data_type().to_owned(),
-                },
+                FieldValue::Text(measure.data_type().to_owned()),
             )
-            .with_help("The data stream this measure collects"),
+            .with_help("The data stream this measure collects, e.g. dk.cachet.carp.stepcount"),
         ],
     )
 }

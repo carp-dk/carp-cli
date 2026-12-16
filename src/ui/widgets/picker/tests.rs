@@ -36,7 +36,7 @@ fn draw(picker: &mut Picker, width: u16, height: u16) -> String {
 
 #[test]
 fn a_picker_shows_its_rows_and_their_usage() {
-    let mut picker = Picker::new("measure types", PickerKind::Single, rows(), "");
+    let mut picker = Picker::new("measure types", rows(), "");
     let rendered = draw(&mut picker, 100, 24);
 
     assert!(rendered.contains("measure types"), "{rendered}");
@@ -47,7 +47,7 @@ fn a_picker_shows_its_rows_and_their_usage() {
 
 #[test]
 fn the_filter_and_its_match_count_are_shown() {
-    let mut picker = Picker::new("measure types", PickerKind::Single, rows(), "");
+    let mut picker = Picker::new("measure types", rows(), "");
     picker.push('s');
     picker.push('u');
 
@@ -56,43 +56,20 @@ fn the_filter_and_its_match_count_are_shown() {
     assert!(rendered.contains("1 of 2"), "{rendered}");
 }
 
-/// A filter matching nothing has to say whether Enter will do anything.
+/// A filter matching nothing must say so clearly.
 #[test]
-fn an_empty_result_says_whether_free_text_is_taken() {
-    let mut strict = Picker::new("measure types", PickerKind::Single, rows(), "");
+fn an_empty_result_says_nothing_matches() {
+    let mut strict = Picker::new("measure types", rows(), "");
     for character in "zzz".chars() {
         strict.push(character);
     }
     let rendered = draw(&mut strict, 100, 24);
     assert!(rendered.contains("nothing matches"), "{rendered}");
-    assert!(!rendered.contains("what you typed"), "{rendered}");
-
-    let mut loose =
-        Picker::new("measure types", PickerKind::Single, rows(), "").allowing_free_text();
-    for character in "zzz".chars() {
-        loose.push(character);
-    }
-    let rendered = draw(&mut loose, 100, 24);
-    assert!(rendered.contains("what you typed"), "{rendered}");
-}
-
-/// A multi-select has to show what is already ticked.
-#[test]
-fn a_multi_picker_marks_its_choices() {
-    let mut picker = Picker::multiple(
-        "health metrics",
-        rows(),
-        vec!["dk.cachet.carp.survey".to_owned()],
-    );
-
-    let rendered = draw(&mut picker, 100, 24);
-    assert!(rendered.contains('✓'), "{rendered}");
-    assert!(rendered.contains("Space tick"), "{rendered}");
 }
 
 #[test]
 fn it_renders_at_every_size() {
-    let mut picker = Picker::new("measure types", PickerKind::Single, rows(), "");
+    let mut picker = Picker::new("measure types", rows(), "");
     for (width, height) in [(160, 48), (100, 24), (62, 14), (30, 6)] {
         draw(&mut picker, width, height);
     }

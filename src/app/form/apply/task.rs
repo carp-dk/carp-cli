@@ -91,7 +91,13 @@ pub fn apply(protocol: &mut StudyProtocol, form: &Form, name: &str) -> Applied {
             ..
         } => {
             *notification = form.flag("notification");
-            *types = form.set("types");
+            *types = form
+                .text("types")
+                .split(',')
+                .map(str::trim)
+                .filter(|metric| !metric.is_empty())
+                .map(str::to_owned)
+                .collect();
         }
         KnownTask::Web {
             description, url, ..

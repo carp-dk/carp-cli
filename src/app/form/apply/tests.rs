@@ -27,7 +27,9 @@ use crate::app::form::build;
 pub(super) fn protocol() -> StudyProtocol {
     let mut protocol = StudyProtocol::new("Sleep", "979b408d-784e-4b1b-bb1e-ff9204e072f3");
     let phone = builder::add_device(&mut protocol, DeviceKind::Smartphone);
+    builder::add_device(&mut protocol, DeviceKind::CustomProtocolDevice);
     builder::add_device(&mut protocol, DeviceKind::LocationService);
+    builder::add_device(&mut protocol, DeviceKind::Cams2MovesenseDevice);
     builder::add_device(&mut protocol, DeviceKind::CortriumDevice);
 
     builder::add_task(
@@ -56,6 +58,8 @@ pub(super) fn protocol() -> StudyProtocol {
         .unwrap()
         .set_watched_task("Survey");
     builder::add_task_control(&mut protocol, watcher, "Health Task", &phone);
+    builder::add_trigger(&mut protocol, TriggerKind::Delayed, &phone);
+    builder::add_trigger(&mut protocol, TriggerKind::AppLifecycle, &phone);
 
     builder::add_participant_role(&mut protocol, "Participant");
     protocol.expected_participant_data.push(

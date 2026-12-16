@@ -11,7 +11,7 @@
 use carp_protocol::Micros;
 use carp_protocol::task::{KnownTask, Task};
 
-use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Field, FieldValue, Form, Subject};
 
 use super::notification_field;
 
@@ -25,15 +25,9 @@ pub fn task(task: &Task) -> Form {
 
     if let Some(app) = task.app() {
         fields.push(
-            Field::new(
-                "type",
-                "Card type",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::AppTaskTypes,
-                    value: app.r#type.clone(),
-                },
-            )
-            .with_help("The study app picks the card's icon from this"),
+            Field::new("type", "Card type", FieldValue::Text(app.r#type.clone())).with_help(
+                "The study app picks the card's icon from this, e.g. survey, audio, health",
+            ),
         );
         fields.push(
             Field::new("title", "Title", FieldValue::Text(app.title.clone()))
@@ -111,12 +105,9 @@ fn class_fields(task: &KnownTask) -> Vec<Field> {
             Field::new(
                 "types",
                 "Health metrics",
-                FieldValue::CatalogSet {
-                    vocabulary: Vocabulary::HealthDataTypes,
-                    values: types.clone(),
-                },
+                FieldValue::Text(types.join(", ")),
             )
-            .with_help("Which metrics to read from the phone's health database"),
+            .with_help("Comma-separated health metrics, e.g. STEPS, HEART_RATE"),
         ],
 
         KnownTask::Web {

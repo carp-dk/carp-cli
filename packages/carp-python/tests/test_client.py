@@ -103,8 +103,12 @@ def test_reading_without_a_session_says_to_sign_in(data_dir):
         lambda: client.studies(),
         lambda: client.participants("study"),
         lambda: client.deployments("study"),
+        lambda: client.deployment_counts("study"),
+        lambda: client.data_uploads("study"),
+        lambda: client.data_stream_status("d"),
         lambda: client.exports("study"),
         lambda: client.files("study"),
+        lambda: client.files("study", original_name="notes.txt"),
         lambda: client.data_stream("d", "Primary", "dk.cachet.carp.heartrate"),
     ):
         with pytest.raises(carp.CarpAuthError):
@@ -144,6 +148,13 @@ def test_bad_arguments_raise_value_error(kwargs, message, data_dir):
     }
     with pytest.raises(ValueError, match=message):
         client.data_stream(**call)
+
+
+def test_create_export_refuses_multiple_deployments(data_dir):
+    """CAWS supports exporting either the whole study or a single deployment."""
+    client = carp.Client(env="test")
+    with pytest.raises(ValueError, match="single deployment"):
+        client.create_export("study", deployments=["d1", "d2"])
 
 
 @pytest.mark.parametrize("window", ["7d", "36h", "90m", "2w", "2026-08-01", "2026-08-01T09:30:00Z"])

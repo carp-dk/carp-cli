@@ -14,63 +14,11 @@
 //! renderer and one set of key bindings serve devices, tasks, triggers and
 //! surveys alike - and what lets a bad value be refused where it is typed,
 //! rather than surfacing later as a validation error.
-//!
-//! Values that come from CARP's vocabulary - measure types, health metrics -
-//! are [`FieldValue::Catalog`], which defers to the synced catalogue rather
-//! than to a list written here. See [`carp_catalog`].
 
 pub mod read;
 
 use carp_protocol::duration::Micros;
 use carp_protocol::trigger::TimeOfDay;
-
-/// Which of the catalogue's lists a field draws its options from.
-///
-/// Named rather than holding the list, so a form can be built before the
-/// catalogue has loaded and still know what it will offer.
-///
-/// Only the lists a *field* picks from are here. The catalogue derives more
-/// than this - the device role names and participant roles studies use, for
-/// instance - but those are conventions to read in the Catalog tab rather
-/// than values to choose between, and names are typed rather than picked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Vocabulary {
-    MeasureTypes,
-    HealthDataTypes,
-    InputDataTypes,
-    AppTaskTypes,
-    UserTaskConditions,
-    UploadMethods,
-    LocationAccuracies,
-}
-
-impl Vocabulary {
-    /// What the picker calls itself.
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::MeasureTypes => "measure types",
-            Self::HealthDataTypes => "health metrics",
-            Self::InputDataTypes => "participant input types",
-            Self::AppTaskTypes => "task types",
-            Self::UserTaskConditions => "task conditions",
-            Self::UploadMethods => "upload methods",
-            Self::LocationAccuracies => "location accuracies",
-        }
-    }
-
-    /// The matching list of a catalogue.
-    pub fn entries(self, catalog: &carp_catalog::Catalog) -> &[carp_catalog::CatalogEntry] {
-        match self {
-            Self::MeasureTypes => &catalog.measure_types,
-            Self::HealthDataTypes => &catalog.health_data_types,
-            Self::InputDataTypes => &catalog.input_data_types,
-            Self::AppTaskTypes => &catalog.app_task_types,
-            Self::UserTaskConditions => &catalog.user_task_conditions,
-            Self::UploadMethods => &catalog.upload_methods,
-            Self::LocationAccuracies => &catalog.location_accuracies,
-        }
-    }
-}
 
 /// One option of a [`FieldValue::Choice`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,18 +73,6 @@ pub enum FieldValue {
         options: Vec<Choice>,
         selected: usize,
     },
-    /// One value from a catalogue list. Free text is still accepted, since a
-    /// study may be the first to use a new type.
-    Catalog {
-        vocabulary: Vocabulary,
-        value: String,
-    },
-    /// Several values from a catalogue list, e.g. the health metrics a task
-    /// reads.
-    CatalogSet {
-        vocabulary: Vocabulary,
-        values: Vec<String>,
-    },
 }
 
 impl FieldValue {
@@ -157,18 +93,6 @@ impl FieldValue {
             Self::Choice { options, selected } => options
                 .get(*selected)
                 .map_or_else(|| "—".to_owned(), |choice| choice.label.clone()),
-            Self::Catalog { value, .. } => {
-                if value.is_empty() {
-                    "—".to_owned()
-                } else {
-                    value.clone()
-                }
-            }
-            Self::CatalogSet { values, .. } => match values.len() {
-                0 => "—".to_owned(),
-                1 => values[0].clone(),
-                count => format!("{count} selected"),
-            },
         }
     }
 
@@ -182,10 +106,7 @@ impl FieldValue {
             Self::Integer { value, .. } => Some(value.to_string()),
             Self::Duration(duration) => Some(duration.human()),
             Self::Time(time) => Some(time.label()),
-            Self::Toggle(_)
-            | Self::Choice { .. }
-            | Self::Catalog { .. }
-            | Self::CatalogSet { .. } => None,
+            Self::Toggle(_) | Self::Choice { .. } => None,
         }
     }
 
@@ -220,10 +141,7 @@ impl FieldValue {
                     .ok_or_else(|| format!("{text:?} is not a time, try 20:00"))?;
                 Ok(())
             }
-            Self::Toggle(_)
-            | Self::Choice { .. }
-            | Self::Catalog { .. }
-            | Self::CatalogSet { .. } => Err("this field is not typed into".to_owned()),
+            Self::Toggle(_) | Self::Choice { .. } => Err("this field is not typed into".to_owned()),
         }
     }
 }

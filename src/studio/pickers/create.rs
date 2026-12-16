@@ -15,7 +15,7 @@ use carp_protocol::trigger::TriggerKind;
 use carp_protocol::{builder, task::kind::survey_identifier};
 
 use crate::app::form::picker::Row;
-use crate::studio::{Section, Studio, actions};
+use crate::studio::{Studio, actions};
 
 use super::Creating;
 
@@ -65,42 +65,7 @@ pub(super) fn create(studio: &mut Studio, creating: Creating, value: &str) -> Op
             let identifier = next_step_identifier(studio, &task);
             actions::add_step(studio, build_step(value, &identifier)?)
         }
-        Creating::Template => start_from_template(studio, value),
     }
-}
-
-/// Replace the edited protocol with a copy of the upstream study `value`.
-///
-/// The copy is *forked*, not cloned: it gets a new id and starts at revision
-/// 0, so uploading it creates the researcher's own protocol rather than
-/// filing a new version of the demo study. The owner is kept, since it is the
-/// person doing the work rather than anything about the template.
-///
-/// Unsaved work is not silently discarded - the caller is asked to save first.
-fn start_from_template(studio: &mut Studio, study: &str) -> Option<String> {
-    if studio.dirty {
-        return Some("save or discard the current protocol first".to_owned());
-    }
-    let snapshot = studio.snapshot.as_ref()?;
-
-    let mut protocol = match snapshot.template(study) {
-        Ok(protocol) => protocol,
-        Err(error) => return Some(format!("could not read {study}: {error}")),
-    };
-
-    let owner = studio.protocol.owner_id.clone();
-    let name = format!("{} (copy)", protocol.name);
-    carp_protocol::version::fork(&mut protocol, name);
-    protocol.owner_id = owner;
-
-    studio.protocol = protocol;
-    studio.path = None;
-    studio.history.clear();
-    studio.survey_task = None;
-    studio.section = Section::Overview;
-    studio.changed();
-
-    Some(format!("started from the {study} study"))
 }
 
 /// The trigger a new task of `kind` is most usefully started by.
@@ -235,19 +200,4 @@ pub(super) fn step_rows() -> Vec<Row> {
         ),
         Row::new("RPCompletionStep", "Completion", "The closing page"),
     ]
-}
-
-pub(super) fn template_rows(studio: &Studio) -> Vec<Row> {
-    studio
-        .catalog
-        .templates
-        .iter()
-        .map(|template| {
-            Row::new(
-                &template.study,
-                &template.name,
-                format!("{} · {}", template.study, template.summary),
-            )
-        })
-        .collect()
 }

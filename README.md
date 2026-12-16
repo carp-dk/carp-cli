@@ -136,10 +136,11 @@ credential.
 | `carp deployments show <study> <id>` | Every device and participant on one |
 | `carp data summary <study>` | How much was collected, by task and day |
 | `carp data query <deployment>` | The measurements themselves |
-| `carp data statistics <deployment>…` | Upload counts |
+| `carp data uploads <study>` | Total streams, measurements and last upload for a study |
+| `carp data status <deployment>` | Per-stream sequence counts and open/closed status |
 | `carp export list\|create\|download\|delete` | Study data exports |
 | `carp files list\|download <study>` | Uploaded study files |
-| `carp protocol check\|show\|sync\|catalog\|edit` | Study protocols |
+| `carp protocol check\|show\|edit` | Study protocols |
 | `carp tui` | The interactive browser |
 | `carp completions <shell>` | A completion script |
 
@@ -268,7 +269,7 @@ tasks and schedules rather than a tree of objects, and it writes exactly the
 JSON the study app expects.
 
 ```
- Overview  Devices  Tasks  Triggers  Survey  Participants  Catalog  Checks
+ Overview  Devices  Tasks  Triggers  Survey  Participants  Checks
 ╭─ tasks 2/3 ──────────────────────────╮╭─ task ───────────────────────────╮
 │▌ Sleep Diary   RPAppTask   2  1 trig ││ name        Sleep Diary          │
 │  Step Count    Background  1  1 trig ││ type        RPAppTask            │
@@ -299,23 +300,6 @@ carp protocol check studies/sleep || exit 1
 
 </details>
 
-<details>
-<summary><strong>Updating the vocabulary</strong> — <code>carp protocol sync</code></summary>
-
-`carp protocol sync` updates the protocol vocabulary from the upstream
-configurations. That repository is private, so it needs `GITHUB_TOKEN` set to a
-token with access to it:
-
-```sh
-export GITHUB_TOKEN=$(gh auth token)   # if you use the GitHub CLI
-carp protocol sync
-```
-
-What is recorded and where it is kept:
-[`packages/carp-catalog/README.md`](packages/carp-catalog/README.md).
-
-</details>
-
 ## Deployments
 
 | `--env` | Address |
@@ -326,7 +310,7 @@ What is recorded and where it is kept:
 
 ```sh
 carp --env dev studies list       # or CARP_ENV=dev
-carp --env test protocol sync
+carp --env test auth status
 carp studies list                 # production
 ```
 
@@ -350,11 +334,10 @@ beside the binary.
 | `CARP_SERVER` | Base URL of the CARP web service; overrides `CARP_ENV` |
 | `CARP_REALM` | Keycloak realm (default `Carp`) |
 | `CARP_CLIENT_ID` | Public OAuth2 client id (default `carp-cli`) |
-| `CARP_DATA_DIR` | Where the session, the cache and the catalogue are stored |
+| `CARP_DATA_DIR` | Where the session and the local cache are stored |
 | `CARP_DOWNLOAD_DIR` | Where exports, study files and protocols are written |
 | `CARP_PORTAL_URL` | Base address of the CARP web portal |
 | `CARP_ICONS` | `symbols` (default), `emoji` or `none` |
-| `GITHUB_TOKEN` | Access to the private upstream configurations repository |
 
 </details>
 
@@ -364,7 +347,6 @@ beside the binary.
 | --- | --- | --- |
 | [`carp-client`](https://crates.io/crates/carp-client) | The web service client: deployments, sessions, one function per API operation | [README](packages/carp-client/README.md) |
 | [`carp-protocol`](https://crates.io/crates/carp-protocol) | The study protocol as a Rust domain model | [README](packages/carp-protocol/README.md) |
-| [`carp-catalog`](https://crates.io/crates/carp-catalog) | The vocabulary a protocol can be written in | [README](packages/carp-catalog/README.md) |
 | [`carp-cli`](https://pypi.org/project/carp-cli/) | The Python module, built on `carp-client` | [README](packages/carp-python/README.md) |
 
 ## Contributing

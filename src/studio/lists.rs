@@ -34,8 +34,6 @@ pub struct Lists {
     /// Expected participant data, shown under the roles.
     pub expected: TableState,
     pub checks: TableState,
-    /// Templates in the catalogue pane.
-    pub templates: TableState,
 }
 
 impl Lists {
@@ -66,7 +64,6 @@ impl Lists {
         protocol: &StudyProtocol,
         survey_task: Option<&str>,
         checks: usize,
-        templates: usize,
         delta: isize,
     ) {
         match section {
@@ -96,7 +93,6 @@ impl Lists {
             Section::Participants => {
                 move_selection(&mut self.roles, protocol.participant_roles.len(), delta);
             }
-            Section::Catalog => move_selection(&mut self.templates, templates, delta),
             Section::Checks => move_selection(&mut self.checks, checks, delta),
         }
     }

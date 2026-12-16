@@ -25,6 +25,11 @@ impl KnownTrigger {
             }
             | Self::OneTime {
                 source_device_role_name,
+                ..
+            }
+            | Self::Delayed {
+                source_device_role_name,
+                ..
             }
             | Self::Periodic {
                 source_device_role_name,
@@ -35,6 +40,10 @@ impl KnownTrigger {
                 ..
             }
             | Self::CronScheduled {
+                source_device_role_name,
+                ..
+            }
+            | Self::AppLifecycle {
                 source_device_role_name,
                 ..
             }
@@ -63,6 +72,11 @@ impl KnownTrigger {
             }
             | Self::OneTime {
                 source_device_role_name,
+                ..
+            }
+            | Self::Delayed {
+                source_device_role_name,
+                ..
             }
             | Self::Periodic {
                 source_device_role_name,
@@ -73,6 +87,10 @@ impl KnownTrigger {
                 ..
             }
             | Self::CronScheduled {
+                source_device_role_name,
+                ..
+            }
+            | Self::AppLifecycle {
                 source_device_role_name,
                 ..
             }
@@ -96,9 +114,11 @@ impl KnownTrigger {
             Self::NoOp { .. } => TriggerKind::NoOp,
             Self::Immediate { .. } => TriggerKind::Immediate,
             Self::OneTime { .. } => TriggerKind::OneTime,
+            Self::Delayed { .. } => TriggerKind::Delayed,
             Self::Periodic { .. } => TriggerKind::Periodic,
             Self::RecurrentScheduled { .. } => TriggerKind::RecurrentScheduled,
             Self::CronScheduled { .. } => TriggerKind::CronScheduled,
+            Self::AppLifecycle { .. } => TriggerKind::AppLifecycle,
             Self::UserTask { .. } => TriggerKind::UserTask,
             Self::NoUserTask { .. } => TriggerKind::NoUserTask,
             Self::SamplingEvent { .. } => TriggerKind::SamplingEvent,

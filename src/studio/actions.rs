@@ -46,7 +46,7 @@ pub fn edit_selected(studio: &mut Studio) -> Option<String> {
             let step = protocol.task(&task)?.survey()?.steps().get(index)?;
             Some(build::survey_step(&task, index, step))
         }
-        Section::Catalog | Section::Checks => None,
+        Section::Checks => None,
     };
 
     if studio.form.is_none() {
@@ -80,9 +80,7 @@ pub fn remove_selected(studio: &mut Studio) -> Option<String> {
         Section::Triggers => remove_trigger(studio),
         Section::Participants => remove_role(studio),
         Section::Survey => remove_step(studio),
-        Section::Overview | Section::Catalog | Section::Checks => {
-            Some("nothing to remove here".to_owned())
-        }
+        Section::Overview | Section::Checks => Some("nothing to remove here".to_owned()),
     }
 }
 

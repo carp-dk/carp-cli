@@ -8,7 +8,7 @@
 
 //! Rendering tests for the protocol editor.
 //!
-//! The editor has eight tabs, two overlays and two very different protocols to
+//! The editor has seven tabs, two overlays and two very different protocols to
 //! show - an empty one and a full one - so the combinations add up fast. These
 //! tests take the whole grid rather than a few examples, because a panic in a
 //! renderer takes the terminal down with it and the cheapest place to find one
@@ -18,7 +18,7 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
 use super::*;
-use crate::studio::{CatalogState, Section, Studio};
+use crate::studio::{Section, Studio};
 use carp_protocol::StudyProtocol;
 
 /// The sizes the app supports, from generous to the documented minimum.
@@ -28,8 +28,7 @@ fn blank() -> Studio {
     Studio::new("979b408d-784e-4b1b-bb1e-ff9204e072f3".to_owned())
 }
 
-/// A real production protocol, opened as the editor would open it, with a
-/// catalogue behind it.
+/// A real production protocol, opened as the editor would open it.
 pub(super) fn loaded() -> Studio {
     let protocol: StudyProtocol = serde_json::from_str(include_str!(
         "../../../../packages/carp-protocol/tests/corpus/demo.json"
@@ -40,29 +39,8 @@ pub(super) fn loaded() -> Studio {
         protocol,
         Some(std::path::PathBuf::from("demo/protocol.json")),
     );
-    studio.catalog = catalog();
-    studio.catalog_state = CatalogState::Ready;
     studio.survey_task = studio.survey_task_name();
     studio
-}
-
-/// A catalogue derived from part of the vendored corpus.
-fn catalog() -> carp_catalog::Catalog {
-    let snapshot = carp_catalog::Snapshot::new(
-        "carp-dk/carp_study_app_configurations".to_owned(),
-        carp_catalog::Commit {
-            sha: "74f543e65bc18300c61a967cf6c3f13e228eabf9".to_owned(),
-            date: "2026-08-11T12:38:39Z".to_owned(),
-            subject: "Merge pull request #45".to_owned(),
-        },
-        vec![carp_catalog::ProtocolDocument {
-            study: "demo".to_owned(),
-            path: "demo/carp/resources/protocol.json".to_owned(),
-            json: include_str!("../../../../packages/carp-protocol/tests/corpus/demo.json")
-                .to_owned(),
-        }],
-    );
-    carp_catalog::derive::catalog(&snapshot)
 }
 
 /// Draw `studio` at `size` and return the buffer as one string.
@@ -146,7 +124,6 @@ fn empty_tabs_say_what_to_do() {
         (Section::Tasks, "press a to add one"),
         (Section::Participants, "press a to add one"),
         (Section::Survey, "no survey in this protocol"),
-        (Section::Catalog, "press S to download"),
     ];
 
     for (section, message) in expected {
@@ -158,22 +135,6 @@ fn empty_tabs_say_what_to_do() {
             "{section:?} should say {message:?}, got:\n{rendered}"
         );
     }
-}
-
-/// The Catalog tab is the answer to "where do these options come from?", so
-/// it has to name the commit.
-#[test]
-fn the_catalog_tab_names_its_version() {
-    let mut studio = loaded();
-    studio.section = Section::Catalog;
-    let rendered = draw(&mut studio, (140, 40));
-
-    assert!(rendered.contains("74f543e"), "the short commit: {rendered}");
-    assert!(
-        rendered.contains("carp_study_app_configurations"),
-        "{rendered}"
-    );
-    assert!(rendered.contains("demo"), "the study it learned from");
 }
 
 /// The hint line changes with the overlay, since the keys do.
@@ -190,7 +151,6 @@ fn the_hints_follow_the_overlay() {
     // explicitly to check the third state.
     studio.picker = Some(crate::app::form::picker::Picker::new(
         "measure types",
-        crate::app::form::picker::PickerKind::Single,
         Vec::new(),
         "",
     ));

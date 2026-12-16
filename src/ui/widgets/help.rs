@@ -98,13 +98,12 @@ const SECTIONS: [Section; 10] = [
         "Protocol editor",
         &[
             ("P", "open it; esc leaves"),
-            ("tab / 1 … 8", "move between its tabs"),
+            ("tab / 1 … 7", "move between its tabs"),
             ("a / e / x", "add, edit, remove"),
             ("z", "undo the last change"),
             ("s / o / n", "save, open, new"),
             ("u", "upload to CARP"),
             ("v", "set the version tag"),
-            ("S", "sync the upstream catalogue"),
         ],
     ),
     (

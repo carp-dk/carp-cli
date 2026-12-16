@@ -166,8 +166,6 @@ fn apply_application_data(protocol: &mut StudyProtocol, form: &Form) -> Applied 
 /// wants. Used when a protocol gains study-app settings for the first time.
 pub fn default_application_data() -> ApplicationData {
     ApplicationData {
-        protocol_api_level: None,
-        application_name: None,
         study_description: Some(StudyDescription {
             type_name: "StudyDescription".to_owned(),
             responsible: Some(StudyResponsible {
@@ -177,6 +175,7 @@ pub fn default_application_data() -> ApplicationData {
             ..StudyDescription::default()
         }),
         data_end_point: Some(carp_protocol::DataEndPoint::carp_stream()),
+        ..ApplicationData::default()
     }
 }
 

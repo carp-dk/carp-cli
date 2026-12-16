@@ -4,7 +4,6 @@
 - [The layout](#the-layout)
 - [The checks](#the-checks)
 - [The Python bindings](#the-python-bindings)
-- [The protocol catalogue](#the-protocol-catalogue)
 - [Sending a change](#sending-a-change)
 - [House style](#house-style)
 - [Releasing and distribution](#releasing-and-distribution)
@@ -55,7 +54,6 @@ carp-cli
 └── packages/
     ├── carp-client/         session, HTTP client, typed models, transfers
     ├── carp-protocol/       the protocol document: model, serde, validation
-    ├── carp-catalog/        upstream sync, versioning, derived vocabulary
     └── carp-python/         the Python extension module
 ```
 
@@ -94,12 +92,10 @@ feature exists for maturin, not for you.
 `carp-protocol`'s are the documentation people read first, so they are run on
 their own.
 
-The documentation build needs nightly, for `doc_cfg` — without it the
-`tui`-gated modules are simply missing from the docs rather than marked as
-conditional:
+Documentation is built with warnings denied on stable:
 
 ```sh
-RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo +nightly doc --workspace --no-deps
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 ```
 
 The workflows are linted too, since a mistake in `release.yml` is otherwise
@@ -131,27 +127,12 @@ pytest tests
 extension module can compile and still fail to load, so the test that matters
 most is the first `import carp`.
 
-The wheels are `abi3-py39`: one wheel per platform, loadable by every CPython
-from 3.9 up. If you touch the pyo3 surface, keep it inside abi3 — CI builds on
-3.12 and then imports the result on 3.9 to make sure the promise holds.
+The wheels are `abi3-py311`: one wheel per platform, loadable by every CPython
+from 3.11 up. If you touch the pyo3 surface, keep it inside abi3 — CI builds on
+3.14 and then imports the result on 3.11 to make sure the promise holds.
 
 More about the module itself is in
 [`packages/carp-python/README.md`](../packages/carp-python/README.md).
-
-## The protocol catalogue
-
-`carp protocol sync` derives the protocol vocabulary from
-`carp_study_app_configurations`, which is private. To run it you need
-`GITHUB_TOKEN` set to a token with access to that repository:
-
-```sh
-export GITHUB_TOKEN=$(gh auth token)
-cargo run -- protocol sync
-```
-
-Everything else about protocols works offline. `carp protocol check` in
-particular needs no CARP session and no network at all, which is what makes it
-usable as a pre-commit hook or a CI step.
 
 ## Sending a change
 

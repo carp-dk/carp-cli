@@ -12,7 +12,6 @@
 //! its own module and follows the same shape as the rest of the app: the list
 //! on the left, the panel describing the highlighted row on the right.
 
-pub mod catalog;
 pub mod checks;
 pub mod devices;
 pub mod overview;
@@ -44,7 +43,6 @@ pub fn render(frame: &mut Frame, area: Rect, studio: &mut Studio) {
         Section::Triggers => triggers::render(frame, body_area, studio),
         Section::Survey => survey::render(frame, body_area, studio),
         Section::Participants => participants::render(frame, body_area, studio),
-        Section::Catalog => catalog::render(frame, body_area, studio),
         Section::Checks => checks::render(frame, body_area, studio),
     }
 

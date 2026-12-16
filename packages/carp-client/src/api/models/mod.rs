@@ -28,20 +28,25 @@ mod prelude {
     pub use super::account::{Account, AccountRole};
     pub use super::common::{CarpInstant, CarpUuid, format_bytes, format_instant};
     pub use super::data_stream::{
-        DataPointCount, DataStreamBatch, DataStreamId, DataStreamSequence, DataStreamSummary,
-        DeploymentStatistic, DeploymentStatistics, Measurement, MeasurementRow, NamespacedId,
+        DataPointCount, DataStreamBatch, DataStreamId, DataStreamSequence, DataStreamStatus,
+        DataStreamSummary, Measurement, MeasurementRow, NamespacedId,
     };
     pub use super::deployment::{
-        DeploymentStatus, DeviceInfo, DeviceStatus, ParticipantGroup, ParticipantGroupStatus,
+        DeploymentStatus, DeviceInfo, DeviceStatus, ParticipantGroup, ParticipantGroupAccount,
+        ParticipantGroupStatus,
     };
-    pub use super::export::{Export, ExportKind, ExportStatus, SummaryExportRequest};
+    pub use super::export::{
+        AnonymousParticipantsExportRequest, Export, ExportKind, ExportStatus, SummaryExportRequest,
+    };
     pub use super::file::StudyFile;
     pub use super::participant::{
         DEFAULT_PAGE_SIZE, ParticipantPage, ParticipantQuery, ParticipantSortBy,
         ParticipantSummary, SortDirection,
     };
     pub use super::protocol::{ApiVersion, ProtocolOverview, ProtocolRequest, ProtocolVersion};
-    pub use super::study::{InactiveDeployment, StudyOverview};
+    pub use super::study::{
+        DeploymentStatusCounts, InactiveDeployment, StudyDataUploads, StudyOverview,
+    };
 }
 
 pub use prelude::*;

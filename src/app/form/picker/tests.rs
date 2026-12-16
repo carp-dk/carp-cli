@@ -19,12 +19,7 @@ fn rows() -> Vec<Row> {
 }
 
 fn picker() -> Picker {
-    Picker::new(
-        "measure types",
-        PickerKind::Single,
-        rows(),
-        "dk.cachet.carp.location",
-    )
+    Picker::new("measure types", rows(), "dk.cachet.carp.location")
 }
 
 /// The picker opens on whatever the field already holds, so confirming
@@ -38,7 +33,7 @@ fn a_picker_opens_on_the_current_value() {
 /// A value the field does not hold yet leaves the cursor at the top.
 #[test]
 fn an_unknown_current_value_starts_at_the_first_row() {
-    let picker = Picker::new("measure types", PickerKind::Single, rows(), "nothing");
+    let picker = Picker::new("measure types", rows(), "nothing");
     assert_eq!(picker.selected, 0);
     assert_eq!(picker.resolve().unwrap(), "dk.cachet.carp.survey");
 }
@@ -76,19 +71,6 @@ fn a_filter_matching_nothing_resolves_to_nothing() {
     assert!(picker.visible.is_empty());
     assert_eq!(picker.selected_row(), None);
     assert_eq!(picker.resolve(), None);
-}
-
-/// Some study has to be the first to use a new measure type, so a picker
-/// that allows it takes whatever was typed.
-#[test]
-fn free_text_is_accepted_when_the_picker_allows_it() {
-    let mut picker = picker().allowing_free_text();
-    for character in "dk.cachet.carp.newthing".chars() {
-        picker.push(character);
-    }
-
-    assert!(picker.visible.is_empty());
-    assert_eq!(picker.resolve().unwrap(), "dk.cachet.carp.newthing");
 }
 
 /// Backspacing back to a matching filter has to bring the rows back.
@@ -130,65 +112,13 @@ fn filtering_pulls_the_cursor_back_into_range() {
     assert!(picker.selected_row().is_some());
 }
 
-/// A multi-select picker accumulates rather than replacing.
-#[test]
-fn a_multi_picker_toggles_values() {
-    let mut picker = Picker::multiple("health metrics", rows(), vec![]);
-
-    picker.toggle_selected();
-    assert_eq!(picker.chosen, ["dk.cachet.carp.survey"]);
-    assert!(picker.is_chosen("dk.cachet.carp.survey"));
-
-    picker.move_selection(1);
-    picker.toggle_selected();
-    assert_eq!(picker.chosen.len(), 2);
-
-    // Toggling again removes it.
-    picker.toggle_selected();
-    assert_eq!(picker.chosen, ["dk.cachet.carp.survey"]);
-}
-
-/// The chosen set has to survive filtering: narrowing the list must not
-/// forget what was already ticked.
-#[test]
-fn choices_survive_a_filter_change() {
-    let mut picker = Picker::multiple("health metrics", rows(), vec![]);
-    picker.toggle_selected();
-
-    for character in "location".chars() {
-        picker.push(character);
-    }
-    picker.toggle_selected();
-    picker.clear_filter();
-
-    assert_eq!(picker.chosen.len(), 2);
-}
-
-/// An empty picker must not panic on any operation, since a catalogue that
-/// has never been synced produces one.
+/// An empty picker must not panic on any operation.
 #[test]
 fn an_empty_picker_is_harmless() {
-    let mut picker = Picker::new("measure types", PickerKind::Single, Vec::new(), "");
+    let mut picker = Picker::new("measure types", Vec::new(), "");
 
     picker.move_selection(1);
-    picker.toggle_selected();
     picker.backspace();
     assert_eq!(picker.selected_row(), None);
     assert_eq!(picker.resolve(), None);
-}
-
-/// Catalogue rows carry the usage line, which is how someone copying a
-/// convention sees who else uses it.
-#[test]
-fn catalogue_rows_show_how_widely_a_value_is_used() {
-    let entries = vec![carp_catalog::CatalogEntry {
-        value: "dk.cachet.carp.survey".to_owned(),
-        occurrences: 12,
-        studies: vec!["demo".to_owned(), "catch".to_owned()],
-    }];
-
-    let rows = Picker::rows_from_catalog(&entries);
-    assert_eq!(rows[0].value, "dk.cachet.carp.survey");
-    assert_eq!(rows[0].label, "survey");
-    assert_eq!(rows[0].detail, "used by 2 studies");
 }

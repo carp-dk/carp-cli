@@ -59,7 +59,7 @@ jobs:
       tag: ${{ steps.check.outputs.tag }}
       release: ${{ steps.check.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Decide whether this commit is a release
         id: check
@@ -97,7 +97,7 @@ jobs:
     if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # CI covers macOS and Windows; this is the Linux run, and it is what
@@ -146,7 +146,7 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -298,7 +298,7 @@ jobs:
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
           echo "::notice::$archive is $(du -h "$archive" | cut -f1)"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           # Prefixed so the publish job can ask for the binaries alone: the
           # GitHub release carries those, and PyPI carries the wheels.
@@ -307,8 +307,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The Python extension module, one wheel per platform. `abi3-py39` means each
-  # wheel is loadable by every CPython from 3.9 up, so the matrix is platforms
+  # The Python extension module, one wheel per platform. `abi3-py311` means each
+  # wheel is loadable by every CPython from 3.11 up, so the matrix is platforms
   # rather than platforms × interpreter versions.
   wheels:
     name: wheel ${{ matrix.target }}
@@ -337,11 +337,13 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: matrix.target != 'x86_64-apple-darwin'
 
       - name: Build the wheel
         uses: PyO3/maturin-action@v1
@@ -361,11 +363,12 @@ jobs:
         working-directory: packages/carp-python
         run: |
           set -euo pipefail
-          pip install --find-links dist --no-index carp-cli
-          pip install pytest pandas
-          pytest tests -q
+          py=$(python -c 'import sys; print(sys.executable)')
+          uv pip install --system --python "$py" --find-links dist --no-index carp-cli
+          uv pip install --system --python "$py" pytest pandas
+          python -m pytest tests -q
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: python-wheel-${{ matrix.target }}
           path: packages/carp-python/dist/*.whl
@@ -380,15 +383,15 @@ jobs:
     needs: [gate, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Building *from* the sdist compiles the whole client, so the toolchain
       # is pinned rather than left to whatever the runner image happens to
       # ship this month.
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Build the sdist
         uses: PyO3/maturin-action@v1
@@ -416,7 +419,7 @@ jobs:
           print('the sdist builds and imports:', carp.__version__)
           "
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: python-sdist
           path: packages/carp-python/dist/*.tar.gz
@@ -450,7 +453,7 @@ jobs:
       # valid for thirty minutes, and revoked when the job ends.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
@@ -504,10 +507,10 @@ jobs:
           # publish` waits for the index to carry each crate before returning,
           # so the next one can already depend on it.
           #
-          # The order is dependency order: protocol, then the two that use it,
-          # then the binary. `cargo publish --workspace` above verifies that
-          # this ordering is the right one.
-          for crate in carp-protocol carp-catalog carp-client carp-dk; do
+          # The order is dependency order: protocol, then client, then the
+          # binary. `cargo publish --workspace` above verifies that this
+          # ordering is the right one.
+          for crate in carp-protocol carp-client carp-dk; do
             echo "::group::$crate"
             if published "$crate" "$VERSION"; then
               # Left over from an earlier attempt at this same version. A
@@ -542,7 +545,7 @@ jobs:
       # token is stored anywhere. See .github/PUBLISHING.md.
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           pattern: python-*
@@ -569,12 +572,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The binaries only. The wheels went to PyPI, which is where `pip` looks;
       # attaching them here as well would offer two channels for the same
       # thing, one of which nothing consults.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           pattern: binary-*
@@ -650,7 +653,7 @@ jobs:
     needs: [gate, publish]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Asked before minting anything, because create-github-app-token fails
       # outright on a missing key, and a tap nobody has set up yet should warn

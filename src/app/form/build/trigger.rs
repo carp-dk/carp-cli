@@ -11,7 +11,7 @@
 use carp_protocol::StudyProtocol;
 use carp_protocol::trigger::{DayOfWeek, KnownTrigger, Recurrence, Trigger};
 
-use crate::app::form::{Choice, Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Choice, Field, FieldValue, Form, Subject};
 
 use super::device_choice;
 
@@ -41,6 +41,11 @@ pub fn trigger(id: u32, trigger: &Trigger, protocol: &StudyProtocol) -> Form {
 /// The rows particular to one trigger kind.
 fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
     match trigger {
+        KnownTrigger::Delayed { delay, .. } => vec![
+            Field::new("delay", "After", FieldValue::Duration(*delay))
+                .with_help("Delay after sampling resumes before firing, e.g. 30s or 2m"),
+        ],
+
         KnownTrigger::Periodic { period, .. } => vec![
             Field::new("period", "Every", FieldValue::Duration(*period))
                 .with_help("Time between firings, e.g. 1h or 30m"),
@@ -76,6 +81,11 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
                 .with_help("Five fields: minute hour day month weekday"),
         ],
 
+        KnownTrigger::AppLifecycle { states, .. } => vec![
+            Field::new("states", "States", FieldValue::Text(states.join(", ")))
+                .with_help("Comma-separated app lifecycle states, e.g. resumed, paused"),
+        ],
+
         KnownTrigger::UserTask {
             task_name,
             trigger_condition,
@@ -85,10 +95,7 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
             Field::new(
                 "condition",
                 "When it is",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::UserTaskConditions,
-                    value: trigger_condition.clone(),
-                },
+                FieldValue::Text(trigger_condition.clone()),
             )
             .with_help("State the watched task has to reach, usually done"),
         ],
@@ -101,10 +108,7 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
             Field::new(
                 "measure_type",
                 "Watches measure",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::MeasureTypes,
-                    value: measure_type.clone(),
-                },
+                FieldValue::Text(measure_type.clone()),
             )
             .with_help("The matching condition is kept as authored and not edited here"),
         ],

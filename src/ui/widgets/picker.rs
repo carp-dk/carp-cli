@@ -10,16 +10,14 @@
 //!
 //! A filter box at the top, the matching rows beneath, and the keys at the
 //! bottom. Each row shows its value and, dimmed beside it, what the value
-//! means or how widely it is used - the second column is why the measure-type
-//! picker is usable at all, since the values themselves differ only in their
-//! last segment.
+//! means.
 
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Paragraph, Row};
 
-use crate::app::form::picker::{Picker, PickerKind};
+use crate::app::form::picker::Picker;
 use crate::ui::theme;
 use crate::ui::widgets::{centered, table};
 
@@ -67,17 +65,10 @@ fn filter_line(picker: &Picker) -> Line<'static> {
 
 /// The matching rows, or a note saying nothing matched.
 fn render_rows(frame: &mut Frame, area: Rect, picker: &mut Picker) {
-    let multiple = picker.kind == PickerKind::Multiple;
-    let heading = title(picker);
-    let block = theme::focused_block(&heading);
+    let block = theme::focused_block("Enter choose · Esc cancel ");
 
     if picker.visible.is_empty() {
-        let message = if picker.accepts_free_text {
-            "nothing matches - Enter uses what you typed"
-        } else {
-            "nothing matches"
-        };
-        frame.render_widget(table::placeholder(message, block), area);
+        frame.render_widget(table::placeholder("nothing matches", block), area);
         return;
     }
 
@@ -86,19 +77,8 @@ fn render_rows(frame: &mut Frame, area: Rect, picker: &mut Picker) {
         .iter()
         .filter_map(|index| picker.rows.get(*index))
         .map(|row| {
-            // A tick column only appears for a multi-select, where it is the
-            // only way to see what is already chosen.
-            let mark = if multiple {
-                if picker.is_chosen(&row.value) {
-                    "✓ "
-                } else {
-                    "  "
-                }
-            } else {
-                ""
-            };
             Row::new(vec![
-                Line::styled(format!("{mark}{}", row.label), theme::value()),
+                Line::styled(row.label.clone(), theme::value()),
                 Line::styled(row.detail.clone(), theme::dim()),
             ])
         })
@@ -109,15 +89,6 @@ fn render_rows(frame: &mut Frame, area: Rect, picker: &mut Picker) {
 
     let mut state = ratatui::widgets::TableState::default().with_selected(Some(picker.selected));
     table::render(frame, area, table, &mut state, picker.visible.len());
-}
-
-/// The block title carries the keys, since a picker has no room for a footer.
-fn title(picker: &Picker) -> String {
-    let keys = match picker.kind {
-        PickerKind::Multiple => "Space tick · Enter done · Esc cancel",
-        _ => "Enter choose · Esc cancel",
-    };
-    format!("{keys} ")
 }
 
 #[cfg(test)]

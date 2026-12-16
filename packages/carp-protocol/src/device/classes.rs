@@ -60,6 +60,16 @@ pub enum KnownDevice {
         is_primary_device: bool,
     },
 
+    /// A primary device running a custom protocol (for example a server-side
+    /// processor participating alongside a phone).
+    #[serde(rename = "dk.cachet.carp.common.application.devices.CustomProtocolDevice")]
+    CustomProtocolDevice {
+        #[serde(flatten)]
+        core: DeviceCore,
+        #[serde(default = "yes")]
+        is_primary_device: bool,
+    },
+
     // -- services --------------------------------------------------------
     /// The phone's location provider.
     #[serde(rename = "dk.cachet.carp.common.application.devices.LocationService")]
@@ -129,17 +139,14 @@ pub enum KnownDevice {
         core: DeviceCore,
     },
 
-    /// The CAMS 2.0 Polar device, which describes how to find the strap
-    /// rather than assuming a single one.
+    /// The CAMS 2.0/3.0 Polar device, which inherits BLE scan settings
+    /// (`serviceUuids`, `namePrefix`, `allowDuplicates`, etc.) from `BLEDevice`.
     #[serde(rename = "dk.carp.cams.devices.PolarDevice")]
     Cams2PolarDevice {
         #[serde(flatten)]
         core: DeviceCore,
         #[serde(flatten)]
         scan: BluetoothScan,
-        /// Only pair with devices whose name starts with this, e.g. `Polar`.
-        #[serde(default)]
-        name_prefix: String,
     },
 
     #[serde(rename = "dk.cachet.carp.common.application.devices.MovesenseDevice")]
@@ -151,8 +158,8 @@ pub enum KnownDevice {
         device_type: String,
     },
 
-    /// The CAMS 2.0 Movesense device. It has no model code: the sensor is
-    /// identified by its advertised services instead.
+    /// The CAMS 2.0/3.0 Movesense device. It inherits BLE scan settings
+    /// (including optional `namePrefix`) from `BLEDevice`.
     #[serde(rename = "dk.carp.cams.devices.MovesenseDevice")]
     Cams2MovesenseDevice {
         #[serde(flatten)]
@@ -188,20 +195,41 @@ pub struct LocationSettings {
     /// Microseconds between readings.
     #[serde(default)]
     pub interval: Micros,
+    /// Android foreground-service notification title.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notification_title: Option<String>,
+    /// Android foreground-service notification message.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notification_message: Option<String>,
+    /// Android foreground-service notification description.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notification_description: Option<String>,
+    /// Android drawable name for the notification icon.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notification_icon_name: Option<String>,
     #[serde(default)]
     pub notification_on_tap_bring_to_front: bool,
 }
 
-/// How a CAMS 2.0 Bluetooth device is found.
+/// How a CAMS 2.0/3.0 Bluetooth (`BLEDevice`) is discovered.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BluetoothScan {
     /// GATT service UUIDs to scan for. Empty accepts any.
     #[serde(default)]
     pub service_uuids: Vec<String>,
+    /// Optional device name filter (substring match, e.g. `Polar` or `Movesense`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name_prefix: Option<String>,
+    /// Optional minimum RSSI threshold (dBm) to accept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_rssi: Option<i32>,
     /// Whether the same device may be reported more than once per scan.
     #[serde(default)]
     pub allow_duplicates: bool,
+    /// Optional scan timeout in microseconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeout: Option<Micros>,
 }
 
 fn yes() -> bool {

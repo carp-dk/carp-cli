@@ -37,7 +37,6 @@ ENVIRONMENT:
   CARP_DOWNLOAD_DIR     Where exports and study files are written
   CARP_PORTAL_URL       Base address of the CARP web portal
   CARP_ICONS            symbols (default), emoji or none
-  GITHUB_TOKEN          Access to the upstream configurations repository
 
 Each deployment keeps its own session and cache, keyed by host, so moving
 between them neither signs you out of the other nor mixes their studies.
@@ -270,11 +269,15 @@ pub enum DataCommand {
     Summary(DataSummary),
     /// The measurements one data stream holds
     Query(DataQuery),
-    /// Upload counts for one or more deployments
-    Statistics {
-        /// Deployment ids
-        #[arg(required = true, value_name = "DEPLOYMENT")]
-        deployments: Vec<String>,
+    /// Upload totals across all deployed participant groups of a study
+    Uploads {
+        /// Study id
+        study: String,
+    },
+    /// Stream sequence counts and open/closed status for one deployment
+    Status {
+        /// Study deployment id
+        deployment: String,
     },
 }
 
@@ -380,7 +383,10 @@ pub enum FilesCommand {
     List {
         /// Study id
         study: String,
-        /// Server-side query expression to filter by
+        /// Exact original filename to filter by (preferred over --query)
+        #[arg(long, value_name = "NAME")]
+        name: Option<String>,
+        /// Deprecated server-side RSQL query expression
         #[arg(long, value_name = "QUERY")]
         query: Option<String>,
     },
@@ -407,11 +413,6 @@ pub enum ProtocolCommand {
         /// A protocol.json, or a study directory
         path: PathBuf,
     },
-    /// Download the upstream study configurations and record the commit
-    Sync,
-    /// Report what the stored catalogue holds, offline
-    #[command(visible_alias = "catalogue")]
-    Catalog,
     /// Open a protocol in the editor
     #[command(visible_alias = "open")]
     Edit {

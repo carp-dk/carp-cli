@@ -17,9 +17,11 @@ pub enum TriggerKind {
     NoOp,
     Immediate,
     OneTime,
+    Delayed,
     Periodic,
     RecurrentScheduled,
     CronScheduled,
+    AppLifecycle,
     UserTask,
     NoUserTask,
     SamplingEvent,
@@ -28,12 +30,14 @@ pub enum TriggerKind {
 impl TriggerKind {
     /// Every kind, ordered as the editor's picker shows them: the ones a
     /// study most often wants first.
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 11] = [
         Self::Immediate,
         Self::RecurrentScheduled,
         Self::Periodic,
+        Self::Delayed,
         Self::OneTime,
         Self::CronScheduled,
+        Self::AppLifecycle,
         Self::UserTask,
         Self::NoUserTask,
         Self::SamplingEvent,
@@ -45,9 +49,11 @@ impl TriggerKind {
             Self::NoOp => "NoOpTrigger",
             Self::Immediate => "ImmediateTrigger",
             Self::OneTime => "OneTimeTrigger",
+            Self::Delayed => "DelayedTrigger",
             Self::Periodic => "PeriodicTrigger",
             Self::RecurrentScheduled => "RecurrentScheduledTrigger",
             Self::CronScheduled => "CronScheduledTrigger",
+            Self::AppLifecycle => "AppLifecycleTrigger",
             Self::UserTask => "UserTaskTrigger",
             Self::NoUserTask => "NoUserTaskTrigger",
             Self::SamplingEvent => "SamplingEventTrigger",
@@ -59,9 +65,11 @@ impl TriggerKind {
             Self::NoOp => "Never fires; the app starts the task itself",
             Self::Immediate => "As soon as the study starts, and on every restart",
             Self::OneTime => "Once, on the first run of the study only",
+            Self::Delayed => "After a fixed delay from when sampling resumes",
             Self::Periodic => "Every fixed interval since the study started",
             Self::RecurrentScheduled => "At a wall-clock time, daily to monthly",
             Self::CronScheduled => "On a cron expression",
+            Self::AppLifecycle => "When the app changes lifecycle state, e.g. resumed",
             Self::UserTask => "When another task reaches a state, e.g. done",
             Self::NoUserTask => "When another task leaves the participant's list",
             Self::SamplingEvent => "When a measure produces matching data",
@@ -73,6 +81,7 @@ impl TriggerKind {
             Self::NoOp => "dk.cachet.carp.common.application.triggers.NoOpTrigger",
             Self::Immediate => "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
             Self::OneTime => "dk.cachet.carp.common.application.triggers.OneTimeTrigger",
+            Self::Delayed => "dk.cachet.carp.common.application.triggers.DelayedTrigger",
             Self::Periodic => "dk.cachet.carp.common.application.triggers.PeriodicTrigger",
             Self::RecurrentScheduled => {
                 "dk.cachet.carp.common.application.triggers.RecurrentScheduledTrigger"
@@ -80,6 +89,7 @@ impl TriggerKind {
             Self::CronScheduled => {
                 "dk.cachet.carp.common.application.triggers.CronScheduledTrigger"
             }
+            Self::AppLifecycle => "dk.cachet.carp.common.application.triggers.AppLifecycleTrigger",
             Self::UserTask => "dk.cachet.carp.common.application.triggers.UserTaskTrigger",
             Self::NoUserTask => "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
             Self::SamplingEvent => {
@@ -115,6 +125,11 @@ impl TriggerKind {
             },
             Self::OneTime => KnownTrigger::OneTime {
                 source_device_role_name: device,
+                trigger_timestamp: None,
+            },
+            Self::Delayed => KnownTrigger::Delayed {
+                source_device_role_name: device,
+                delay: Micros::from_seconds(30),
             },
             Self::Periodic => KnownTrigger::Periodic {
                 source_device_role_name: device,
@@ -124,13 +139,21 @@ impl TriggerKind {
                 source_device_role_name: device,
                 r#type: Recurrence::Daily.wire_name().to_owned(),
                 time: TimeOfDay::new(10, 0),
+                end: None,
                 separation_count: 0,
+                max_number_of_sampling: None,
                 day_of_week: None,
-                period: Recurrence::Daily.period(),
+                week_of_month: None,
+                day_of_month: None,
+                period: Some(Recurrence::Daily.period()),
             },
             Self::CronScheduled => KnownTrigger::CronScheduled {
                 source_device_role_name: device,
                 cron_expression: "0 10 * * *".to_owned(),
+            },
+            Self::AppLifecycle => KnownTrigger::AppLifecycle {
+                source_device_role_name: device,
+                states: vec!["resumed".to_owned()],
             },
             Self::UserTask => KnownTrigger::UserTask {
                 source_device_role_name: device,
@@ -170,7 +193,9 @@ pub fn set_recurrence(trigger: &mut Trigger, recurrence: Recurrence, day: Option
     } = known.as_mut()
     {
         *r#type = recurrence.wire_name().to_owned();
-        *period = recurrence.period();
+        if period.is_some() {
+            *period = Some(recurrence.period());
+        }
         *day_of_week = if recurrence.needs_day_of_week() {
             // Default to Monday rather than leaving a weekly trigger without
             // the day it needs.

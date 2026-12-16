@@ -16,7 +16,7 @@ impl FieldValue {
     /// The stored string of a text-like or picked field.
     pub fn as_str(&self) -> Option<&str> {
         match self {
-            Self::Text(text) | Self::Catalog { value: text, .. } => Some(text),
+            Self::Text(text) => Some(text),
             Self::Choice { options, selected } => {
                 options.get(*selected).map(|choice| choice.value.as_str())
             }
@@ -48,13 +48,6 @@ impl FieldValue {
     pub fn as_time(&self) -> Option<TimeOfDay> {
         match self {
             Self::Time(time) => Some(*time),
-            _ => None,
-        }
-    }
-
-    pub fn as_set(&self) -> Option<&[String]> {
-        match self {
-            Self::CatalogSet { values, .. } => Some(values),
             _ => None,
         }
     }

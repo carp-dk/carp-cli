@@ -69,7 +69,18 @@ pub enum KnownTrigger {
 
     /// Fires once, on the first run of the study only.
     #[serde(rename = "dk.cachet.carp.common.application.triggers.OneTimeTrigger")]
-    OneTime { source_device_role_name: String },
+    OneTime {
+        source_device_role_name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trigger_timestamp: Option<String>,
+    },
+
+    /// Fires once after `delay` from when the study is resumed.
+    #[serde(rename = "dk.cachet.carp.common.application.triggers.DelayedTrigger")]
+    Delayed {
+        source_device_role_name: String,
+        delay: Micros,
+    },
 
     /// Fires every `period`, measured from when the study started.
     #[serde(rename = "dk.cachet.carp.common.application.triggers.PeriodicTrigger")]
@@ -86,14 +97,24 @@ pub enum KnownTrigger {
         /// [`Recurrence`].
         r#type: String,
         time: TimeOfDay,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        end: Option<String>,
         /// Periods to skip between firings; 0 means every period.
         #[serde(default)]
         separation_count: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_number_of_sampling: Option<u32>,
         /// 1 (Monday) to 7 (Sunday). Only written for weekly recurrences.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         day_of_week: Option<u8>,
-        /// The recurrence expressed as a duration. Must agree with `type`.
-        period: Micros,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        week_of_month: Option<u8>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        day_of_month: Option<u8>,
+        /// The recurrence expressed as a duration. Written by CAMS 1.x; CAMS
+        /// 2.0/3.0 computes it as a getter and omits it from JSON.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        period: Option<Micros>,
     },
 
     /// Fires on a cron expression, for schedules the recurrence types cannot
@@ -103,6 +124,15 @@ pub enum KnownTrigger {
         source_device_role_name: String,
         /// Standard five-field cron, e.g. `0 10 * * *` for 10:00 daily.
         cron_expression: String,
+    },
+
+    /// Fires when the host app enters one of the given Flutter
+    /// `AppLifecycleState`s (e.g. `resumed`, `paused`).
+    #[serde(rename = "dk.cachet.carp.common.application.triggers.AppLifecycleTrigger")]
+    AppLifecycle {
+        source_device_role_name: String,
+        #[serde(default)]
+        states: Vec<String>,
     },
 
     /// Fires when another task reaches a state, typically `"done"`.
@@ -232,6 +262,7 @@ impl Trigger {
             KnownTrigger::NoOp { .. } => "never (started by the app)".to_owned(),
             KnownTrigger::Immediate { .. } => "when the study starts".to_owned(),
             KnownTrigger::OneTime { .. } => "once, on first run".to_owned(),
+            KnownTrigger::Delayed { delay, .. } => format!("after {}", delay.human()),
             KnownTrigger::Periodic { period, .. } => format!("every {}", period.human()),
             KnownTrigger::RecurrentScheduled {
                 r#type,
@@ -245,6 +276,13 @@ impl Trigger {
             KnownTrigger::CronScheduled {
                 cron_expression, ..
             } => format!("cron {cron_expression}"),
+            KnownTrigger::AppLifecycle { states, .. } => {
+                if states.is_empty() {
+                    "on any app lifecycle change".to_owned()
+                } else {
+                    format!("on app {}", states.join(", "))
+                }
+            }
             KnownTrigger::UserTask {
                 task_name,
                 trigger_condition,

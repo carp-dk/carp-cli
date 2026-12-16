@@ -30,8 +30,8 @@
    "compress": true
   }
  },
- "id": "cdad0acf-cd2d-4703-8fab-28d685e32f4b",
- "createdOn": "2026-08-11T12:05:27.909586Z",
+ "id": "412fc35c-6c7f-44bf-99a8-a059bb171ba6",
+ "createdOn": "2026-09-25T06:57:25.491348Z",
  "version": 0,
  "ownerId": "979b408d-784e-4b1b-bb1e-ff9204e072f3",
  "name": "CARP Test Protocol",
@@ -66,14 +66,14 @@
    "roleName": "Weather Service",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
-   "apiKey": "test-weather-api-key"
+   "apiKey": "12b6e28582eb9298577c734a31ba9f4f"
   },
   {
    "__type": "dk.carp.cams.devices.AirQualityService",
    "roleName": "Air Quality Service",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
-   "apiKey": "test-air-quality-api-key"
+   "apiKey": "9e538456b2b85c92647d8b65090e29f957638c77"
   },
   {
    "__type": "dk.carp.cams.devices.HealthService",
@@ -96,6 +96,7 @@
    "isOptional": true,
    "defaultSamplingConfiguration": {},
    "serviceUuids": [],
+   "namePrefix": "Movesense",
    "allowDuplicates": true
   }
  ],
@@ -367,11 +368,16 @@
       "past": 2592000000000,
       "future": 86400000000,
       "healthDataTypes": [
-       "WEIGHT",
-       "HEIGHT",
        "STEPS",
+       "DISTANCE_DELTA",
        "HEART_RATE",
-       "SLEEP_SESSION"
+       "SKIN_TEMPERATURE",
+       "SLEEP_SESSION",
+       "SLEEP_ASLEEP",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE"
       ]
      }
     }
@@ -796,13 +802,16 @@
       "past": 2592000000000,
       "future": 86400000000,
       "healthDataTypes": [
-       "WEIGHT",
-       "HEIGHT",
-       "BODY_FAT_PERCENTAGE",
-       "BODY_TEMPERATURE",
        "STEPS",
+       "DISTANCE_DELTA",
        "HEART_RATE",
-       "SLEEP_SESSION"
+       "SKIN_TEMPERATURE",
+       "SLEEP_SESSION",
+       "SLEEP_ASLEEP",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE"
       ]
      }
     }
@@ -813,13 +822,16 @@
    "instructions": "",
    "notification": false,
    "types": [
-    "WEIGHT",
-    "HEIGHT",
-    "BODY_FAT_PERCENTAGE",
-    "BODY_TEMPERATURE",
     "STEPS",
+    "DISTANCE_DELTA",
     "HEART_RATE",
-    "SLEEP_SESSION"
+    "SKIN_TEMPERATURE",
+    "SLEEP_SESSION",
+    "SLEEP_ASLEEP",
+    "SLEEP_DEEP",
+    "SLEEP_LIGHT",
+    "SLEEP_REM",
+    "SLEEP_AWAKE"
    ]
   }
  ],

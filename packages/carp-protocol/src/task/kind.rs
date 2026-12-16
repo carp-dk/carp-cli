@@ -128,6 +128,7 @@ impl TaskKind {
                 core,
                 app,
                 minutes_to_complete: None,
+                expire: None,
                 notification: false,
             },
             Self::RpApp => KnownTask::RpApp {
@@ -141,6 +142,8 @@ impl TaskKind {
             Self::HealthApp => KnownTask::HealthApp {
                 core,
                 app,
+                minutes_to_complete: None,
+                expire: None,
                 notification: false,
                 types: Vec::new(),
             },

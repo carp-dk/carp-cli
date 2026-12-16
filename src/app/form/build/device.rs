@@ -16,7 +16,7 @@
 
 use carp_protocol::device::{Device, KnownDevice};
 
-use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Field, FieldValue, Form, Subject};
 
 /// A device, showing only the settings its class actually has.
 ///
@@ -26,8 +26,6 @@ use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
 pub fn device(device: &Device) -> Form {
     let mut fields = vec![
         // Typed rather than picked: a role name is chosen, not looked up.
-        // The conventional names other studies use are listed in the Catalog
-        // tab instead of being pushed into an overlay here.
         Field::new(
             "role_name",
             "Role name",
@@ -58,12 +56,9 @@ fn class_fields(device: &KnownDevice) -> Vec<Field> {
             Field::new(
                 "accuracy",
                 "Accuracy",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::LocationAccuracies,
-                    value: location.accuracy.clone(),
-                },
+                FieldValue::Text(location.accuracy.clone()),
             )
-            .with_help("Higher accuracy costs more battery"),
+            .with_help("e.g. balanced, high, low; higher accuracy costs more battery"),
             Field::new(
                 "distance",
                 "Distance (m)",
@@ -108,6 +103,12 @@ fn class_fields(device: &KnownDevice) -> Vec<Field> {
             )
             .with_help("Comma-separated GATT service UUIDs; empty accepts any device"),
             Field::new(
+                "name_prefix",
+                "Name starts with",
+                FieldValue::Text(scan.name_prefix.clone().unwrap_or_default()),
+            )
+            .with_help("Only pair with devices whose advertised name begins with this"),
+            Field::new(
                 "allow_duplicates",
                 "Allow duplicates",
                 FieldValue::Toggle(scan.allow_duplicates),
@@ -124,15 +125,6 @@ fn class_fields(device: &KnownDevice) -> Vec<Field> {
                 FieldValue::Text(device_type.clone()),
             )
             .with_help("Movesense model code, or UNKNOWN to accept any"),
-        ),
-
-        KnownDevice::Cams2PolarDevice { name_prefix, .. } => fields.push(
-            Field::new(
-                "name_prefix",
-                "Name starts with",
-                FieldValue::Text(name_prefix.clone()),
-            )
-            .with_help("Only pair with straps whose advertised name begins with this"),
         ),
 
         KnownDevice::CortriumDevice {

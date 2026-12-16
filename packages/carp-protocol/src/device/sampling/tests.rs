@@ -50,3 +50,41 @@ fn a_location_configuration_round_trips() {
     assert_eq!(configuration.label(), "single fix");
     assert_eq!(serde_json::to_value(&configuration).unwrap(), original);
 }
+
+#[test]
+fn a_periodic_location_configuration_keeps_its_period() {
+    let original = serde_json::json!({
+        "__type": "dk.cachet.carp.common.application.sampling.LocationSamplingConfiguration",
+        "once": false,
+        "period": 5_000_000i64
+    });
+
+    let configuration: SamplingConfiguration = serde_json::from_value(original.clone()).unwrap();
+    assert_eq!(configuration.label(), "every 5s");
+    assert_eq!(serde_json::to_value(&configuration).unwrap(), original);
+}
+
+#[test]
+fn carp_core_and_cams_sampling_configurations_round_trip() {
+    for original in [
+        serde_json::json!({
+            "__type": "dk.cachet.carp.common.application.sampling.IntervalSamplingConfiguration",
+            "interval": 600_000_000i64
+        }),
+        serde_json::json!({
+            "__type": "dk.cachet.carp.common.application.sampling.NoOptionsSamplingConfiguration"
+        }),
+        serde_json::json!({
+            "__type": "dk.cachet.carp.common.application.sampling.GranularitySamplingConfiguration",
+            "granularity": "Balanced"
+        }),
+    ] {
+        let configuration: SamplingConfiguration =
+            serde_json::from_value(original.clone()).unwrap();
+        assert!(
+            matches!(configuration, SamplingConfiguration::Known(_)),
+            "fell back to unknown for {original}"
+        );
+        assert_eq!(serde_json::to_value(&configuration).unwrap(), original);
+    }
+}

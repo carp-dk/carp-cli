@@ -77,7 +77,16 @@ impl CarpClient {
 
     /// `GET path` as text. Used by the endpoints that return a bare string.
     pub async fn get_text(&self, path: &str) -> ApiResult<String> {
-        let request = self.request(Method::GET, path).await?;
+        self.get_text_with_query(path, &[]).await
+    }
+
+    /// `GET path?query` as text.
+    pub async fn get_text_with_query(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+    ) -> ApiResult<String> {
+        let request = self.request(Method::GET, path).await?.query(query);
         let response = self.send(request).await?;
         let body = response.text().await?;
         // A JSON string body arrives quoted; show it unquoted.

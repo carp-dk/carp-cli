@@ -48,6 +48,11 @@ pub fn apply(protocol: &mut StudyProtocol, form: &Form, id: u32) -> Applied {
 
     if let Trigger::Known(known) = trigger {
         match known.as_mut() {
+            KnownTrigger::Delayed { delay, .. } => {
+                if let Some(value) = form.duration("delay") {
+                    *delay = value;
+                }
+            }
             KnownTrigger::Periodic { period, .. } => {
                 if let Some(value) = form.duration("period") {
                     *period = value;
@@ -76,6 +81,15 @@ pub fn apply(protocol: &mut StudyProtocol, form: &Form, id: u32) -> Applied {
                     );
                 }
                 *cron_expression = expression;
+            }
+            KnownTrigger::AppLifecycle { states, .. } => {
+                *states = form
+                    .text("states")
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|state| !state.is_empty())
+                    .map(str::to_owned)
+                    .collect();
             }
             KnownTrigger::UserTask {
                 task_name,

@@ -235,9 +235,9 @@ fn icon_set(cli: &Cli) -> std::result::Result<ui::icons::IconSet, String> {
 /// Without the `tui` feature there is no browser to start.
 #[cfg(not(feature = "tui"))]
 async fn interactive(_cli: &Cli, _opening: Option<Option<std::path::PathBuf>>) -> Result<()> {
-    color_eyre::eyre::bail!(
+    Err(color_eyre::eyre::eyre!(
         "this build has no interactive browser - it was compiled without the `tui` feature.\n\
          Every study, participant, export and file is reachable from the command line; \
          try `carp --help`."
-    )
+    ))
 }

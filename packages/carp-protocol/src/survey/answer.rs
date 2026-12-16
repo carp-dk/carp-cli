@@ -64,6 +64,18 @@ pub enum KnownAnswerFormat {
         question_type: String,
     },
 
+    /// A floating-point number, optionally bounded and suffixed with a unit.
+    #[serde(rename = "RPDoubleAnswerFormat")]
+    Double {
+        min_value: f64,
+        max_value: f64,
+        /// Unit shown after the field, e.g. `hours`. Often a localisation key.
+        #[serde(default)]
+        suffix: String,
+        #[serde(default = "double_question_type")]
+        question_type: String,
+    },
+
     /// A slider over a continuous range.
     #[serde(rename = "RPSliderAnswerFormat")]
     Slider {
@@ -124,6 +136,10 @@ fn integer_question_type() -> String {
     "Integer".to_owned()
 }
 
+fn double_question_type() -> String {
+    "Double".to_owned()
+}
+
 fn slider_question_type() -> String {
     "Scale".to_owned()
 }
@@ -176,6 +192,16 @@ impl RpAnswerFormat {
             max_value: max,
             suffix: suffix.into(),
             question_type: integer_question_type(),
+        }))
+    }
+
+    /// A decimal number between `min` and `max`.
+    pub fn double(min: f64, max: f64, suffix: impl Into<String>) -> Self {
+        Self::Known(Box::new(KnownAnswerFormat::Double {
+            min_value: min,
+            max_value: max,
+            suffix: suffix.into(),
+            question_type: double_question_type(),
         }))
     }
 
@@ -243,6 +269,18 @@ impl RpAnswerFormat {
                     format!("Integer {min_value}-{max_value}")
                 } else {
                     format!("Integer {min_value}-{max_value} {suffix}")
+                }
+            }
+            KnownAnswerFormat::Double {
+                min_value,
+                max_value,
+                suffix,
+                ..
+            } => {
+                if suffix.is_empty() {
+                    format!("Double {min_value}-{max_value}")
+                } else {
+                    format!("Double {min_value}-{max_value} {suffix}")
                 }
             }
             KnownAnswerFormat::Slider {

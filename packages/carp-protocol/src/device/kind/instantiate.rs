@@ -25,13 +25,20 @@ impl DeviceKind {
             accuracy: "balanced".to_owned(),
             distance: 10.0,
             interval: Micros::from_seconds(60),
+            notification_title: None,
+            notification_message: None,
+            notification_description: None,
+            notification_icon_name: None,
             notification_on_tap_bring_to_front: false,
         };
         // Scan for anything, which is what a study wants before it knows
         // which model the participants were handed.
         let scan = BluetoothScan {
             service_uuids: Vec::new(),
+            name_prefix: None,
+            min_rssi: None,
             allow_duplicates: true,
+            timeout: None,
         };
 
         let device = match self {
@@ -44,6 +51,10 @@ impl DeviceKind {
                 is_primary_device: true,
             },
             Self::WebBrowser => KnownDevice::WebBrowser {
+                core,
+                is_primary_device: true,
+            },
+            Self::CustomProtocolDevice => KnownDevice::CustomProtocolDevice {
                 core,
                 is_primary_device: true,
             },
@@ -70,14 +81,22 @@ impl DeviceKind {
             Self::PolarDevice => KnownDevice::PolarDevice { core },
             Self::Cams2PolarDevice => KnownDevice::Cams2PolarDevice {
                 core,
-                scan,
-                name_prefix: "Polar".to_owned(),
+                scan: BluetoothScan {
+                    name_prefix: Some("Polar".to_owned()),
+                    ..scan
+                },
             },
             Self::MovesenseDevice => KnownDevice::MovesenseDevice {
                 core,
                 device_type: "UNKNOWN".to_owned(),
             },
-            Self::Cams2MovesenseDevice => KnownDevice::Cams2MovesenseDevice { core, scan },
+            Self::Cams2MovesenseDevice => KnownDevice::Cams2MovesenseDevice {
+                core,
+                scan: BluetoothScan {
+                    name_prefix: Some("Movesense".to_owned()),
+                    ..scan
+                },
+            },
             Self::CortriumDevice => KnownDevice::CortriumDevice {
                 core,
                 device_type: "C3W".to_owned(),

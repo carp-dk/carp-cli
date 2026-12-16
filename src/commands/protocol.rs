@@ -6,17 +6,15 @@
 // This file is part of CARP CLI.
 // Unauthorized copying, modification, or distribution is prohibited.
 
-//! `carp protocol` - authoring, validating and publishing a study protocol.
+//! `carp protocol` - authoring, validating and inspecting a study protocol.
 //!
-//! Four of these belong in a script or a CI job rather than in someone's hands:
+//! Two of these belong in a script or a CI job rather than in someone's hands:
 //!
-//! - `sync` keeps the catalogue current, and can run unattended
 //! - `check` validates a protocol and exits non-zero when it is broken, which
 //!   is what makes it usable as a pre-commit or CI check
 //! - `show` prints a protocol's shape without opening anything
-//! - `catalog` reports what is stored, offline
 //!
-//! None of them need a CARP session, because none of them talk to CAWS. `edit`
+//! Neither needs a CARP session, because neither talks to CAWS. `edit`
 //! is the odd one out: it opens the interactive editor.
 
 use std::path::Path;
@@ -25,8 +23,6 @@ use carp_protocol::validate::Severity;
 use color_eyre::Result;
 use color_eyre::eyre::bail;
 
-use carp_client::config::Config;
-
 use crate::cli::{Global, ProtocolCommand};
 
 /// Run the commands that never need a session or a terminal.
@@ -34,7 +30,7 @@ use crate::cli::{Global, ProtocolCommand};
 /// `edit` is not among them, so it is not handled here: it needs the whole
 /// interactive app, which `main` owns. Returns `false` when `command` is one
 /// `main` has to take on itself.
-pub async fn run(command: Option<&ProtocolCommand>, global: &Global) -> Result<bool> {
+pub async fn run(command: Option<&ProtocolCommand>, _global: &Global) -> Result<bool> {
     let Some(command) = command else {
         // Bare `carp protocol` opens the editor on a new protocol.
         return Ok(false);
@@ -42,76 +38,9 @@ pub async fn run(command: Option<&ProtocolCommand>, global: &Global) -> Result<b
     match command {
         ProtocolCommand::Check { path } => check(path)?,
         ProtocolCommand::Show { path } => show(path)?,
-        ProtocolCommand::Sync => sync(&Config::load(&global.settings())?).await?,
-        ProtocolCommand::Catalog => catalog_status(&Config::load(&global.settings())?).await?,
         ProtocolCommand::Edit { .. } => return Ok(false),
     }
     Ok(true)
-}
-
-/// Download the upstream studies and rebuild the catalogue.
-pub async fn sync(config: &Config) -> Result<()> {
-    println!(
-        "syncing from {}/{}…",
-        carp_catalog::UPSTREAM_OWNER,
-        carp_catalog::UPSTREAM_REPO
-    );
-
-    let report = carp_catalog::sync::sync(&config.data_dir).await?;
-    println!("{}", report.summary());
-
-    if let Some(version) = report.catalog.version.as_ref() {
-        println!(
-            "  commit    {} - {}",
-            version.commit.sha, version.commit.subject
-        );
-        println!("  dated     {}", version.commit.date);
-    }
-    println!(
-        "  learned   {} measure types, {} health metrics, {} device classes",
-        report.catalog.measure_types.len(),
-        report.catalog.health_data_types.len(),
-        report.catalog.device_types.len()
-    );
-    println!("  templates {}", report.catalog.templates.len());
-
-    for skipped in &report.catalog.skipped {
-        eprintln!("warning: could not read {skipped}");
-    }
-    Ok(())
-}
-
-/// Report what the stored catalogue holds, without touching the network.
-pub async fn catalog_status(config: &Config) -> Result<()> {
-    let catalog = match carp_catalog::sync::load(&config.data_dir).await {
-        Ok(catalog) => catalog,
-        Err(carp_catalog::Error::Missing) => {
-            println!("no catalogue yet - run `carp protocol sync`");
-            return Ok(());
-        }
-        Err(error) => return Err(error.into()),
-    };
-
-    match catalog.version.as_ref() {
-        Some(version) => {
-            println!("catalogue {}", version.label());
-            println!("  from      {}", version.repository);
-            println!("  commit    {}", version.commit.sha);
-            println!("  subject   {}", version.commit.subject);
-        }
-        None => println!("catalogue present but unversioned"),
-    }
-
-    for (label, count) in [
-        ("measure types", catalog.measure_types.len()),
-        ("device classes", catalog.device_types.len()),
-        ("health metrics", catalog.health_data_types.len()),
-        ("input types", catalog.input_data_types.len()),
-        ("templates", catalog.templates.len()),
-    ] {
-        println!("  {label:<15} {count}");
-    }
-    Ok(())
 }
 
 /// Validate a protocol, exiting non-zero when it has errors.

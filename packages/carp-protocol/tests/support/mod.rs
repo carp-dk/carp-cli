@@ -64,6 +64,10 @@ fn is_modelled(type_name: &str) -> bool {
         "dk.cachet.carp.common.application.tasks.Measure.DataStream",
         "dk.cachet.carp.common.application.sampling.HealthSamplingConfiguration",
         "dk.cachet.carp.common.application.sampling.LocationSamplingConfiguration",
+        "dk.cachet.carp.common.application.sampling.IntervalSamplingConfiguration",
+        "dk.cachet.carp.common.application.sampling.HistoricSamplingConfiguration",
+        "dk.cachet.carp.common.application.sampling.NoOptionsSamplingConfiguration",
+        "dk.cachet.carp.common.application.sampling.GranularitySamplingConfiguration",
         "dk.cachet.carp.common.application.sampling.PeriodicSamplingConfiguration",
         "dk.cachet.carp.common.application.sampling.BluetoothScanPeriodicSamplingConfiguration",
         // Participants.
@@ -75,6 +79,7 @@ fn is_modelled(type_name: &str) -> bool {
         "StudyResponsible",
         "CarpDataEndPoint",
         "SQLiteDataEndPoint",
+        "FileDataEndPoint",
         // Surveys.
         "RPOrderedTask",
         "RPNavigableOrderedTask",
@@ -88,6 +93,7 @@ fn is_modelled(type_name: &str) -> bool {
         "RPChoiceAnswerFormat",
         "RPImageChoiceAnswerFormat",
         "RPIntegerAnswerFormat",
+        "RPDoubleAnswerFormat",
         "RPSliderAnswerFormat",
         "RPTextAnswerFormat",
         "RPDateTimeAnswerFormat",

@@ -34,6 +34,43 @@ pub async fn version_history(
         .await
 }
 
+/// Fetch one protocol revision (or the latest when `version_tag` is `None`).
+pub async fn get_by(
+    client: &CarpClient,
+    protocol_id: &str,
+    version_tag: Option<&str>,
+) -> ApiResult<StudyProtocol> {
+    client
+        .post_json(
+            SERVICE,
+            &ProtocolRequest::get_by(protocol_id.to_owned(), version_tag.map(str::to_owned)),
+        )
+        .await
+}
+
+/// Fetch the latest revision of every protocol owned by `owner_id`.
+pub async fn get_all_for_owner(
+    client: &CarpClient,
+    owner_id: &str,
+) -> ApiResult<Vec<StudyProtocol>> {
+    client
+        .post_json(
+            SERVICE,
+            &ProtocolRequest::get_all_for_owner(owner_id.to_owned()),
+        )
+        .await
+}
+
+/// Latest overview of one protocol (`GET /api/protocols/{protocol-id}/latest`).
+pub async fn latest_overview(
+    client: &CarpClient,
+    protocol_id: &str,
+) -> ApiResult<ProtocolOverview> {
+    client
+        .get_json(&format!("/api/protocols/{protocol_id}/latest"), &[])
+        .await
+}
+
 /// Store `protocol` under `version_tag`.
 ///
 /// The history is read first, for two reasons: CAWS rejects an `Add` for a

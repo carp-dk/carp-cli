@@ -66,6 +66,8 @@ pub enum DeviceKind {
     Cams2Smartphone,
     /// A desktop browser, for studies delivered as web tasks.
     WebBrowser,
+    /// A custom primary device, such as a server participating in a study.
+    CustomProtocolDevice,
     LocationService,
     Cams2LocationService,
     HealthService,
@@ -85,10 +87,11 @@ impl DeviceKind {
     /// Every kind, ordered as the editor's picker shows them: what can carry
     /// a study, then the services, then the wearables, each namespace's
     /// version next to the other's.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Smartphone,
         Self::Cams2Smartphone,
         Self::WebBrowser,
+        Self::CustomProtocolDevice,
         Self::LocationService,
         Self::Cams2LocationService,
         Self::HealthService,
@@ -123,6 +126,7 @@ impl DeviceKind {
         match self {
             Self::Smartphone | Self::Cams2Smartphone => "Smartphone",
             Self::WebBrowser => "WebBrowser",
+            Self::CustomProtocolDevice => "CustomProtocolDevice",
             Self::LocationService | Self::Cams2LocationService => "LocationService",
             Self::HealthService | Self::Cams2HealthService => "HealthService",
             Self::WeatherService | Self::Cams2WeatherService => "WeatherService",
@@ -140,6 +144,7 @@ impl DeviceKind {
             Self::Smartphone => "Smartphone",
             Self::Cams2Smartphone => "Smartphone (CAMS 2.0)",
             Self::WebBrowser => "WebBrowser",
+            Self::CustomProtocolDevice => "CustomProtocolDevice",
             Self::LocationService => "LocationService",
             Self::Cams2LocationService => "LocationService (CAMS 2.0)",
             Self::HealthService => "HealthService",
@@ -163,6 +168,7 @@ impl DeviceKind {
                 "The participant's phone, running the study app"
             }
             Self::WebBrowser => "A desktop browser running web tasks",
+            Self::CustomProtocolDevice => "A custom primary device running its own protocol",
             Self::LocationService | Self::Cams2LocationService => "The phone's location provider",
             Self::HealthService | Self::Cams2HealthService => {
                 "Apple Health or Health Connect on the phone"
@@ -189,6 +195,9 @@ impl DeviceKind {
             Self::Smartphone => "dk.cachet.carp.common.application.devices.Smartphone",
             Self::Cams2Smartphone => "dk.carp.cams.devices.Smartphone",
             Self::WebBrowser => "dk.cachet.carp.common.application.devices.WebBrowser",
+            Self::CustomProtocolDevice => {
+                "dk.cachet.carp.common.application.devices.CustomProtocolDevice"
+            }
             Self::LocationService => "dk.cachet.carp.common.application.devices.LocationService",
             Self::Cams2LocationService => "dk.carp.cams.devices.LocationService",
             Self::HealthService => "dk.cachet.carp.common.application.devices.HealthService",
@@ -215,7 +224,10 @@ impl DeviceKind {
     pub fn is_primary(self) -> bool {
         matches!(
             self,
-            Self::Smartphone | Self::Cams2Smartphone | Self::WebBrowser
+            Self::Smartphone
+                | Self::Cams2Smartphone
+                | Self::WebBrowser
+                | Self::CustomProtocolDevice
         )
     }
 
@@ -236,6 +248,7 @@ impl DeviceKind {
         match self {
             Self::Smartphone | Self::Cams2Smartphone => "Primary Phone",
             Self::WebBrowser => "Web Browser",
+            Self::CustomProtocolDevice => "Custom Protocol Device",
             Self::LocationService | Self::Cams2LocationService => "Location Service",
             Self::HealthService | Self::Cams2HealthService => "Health Service",
             Self::WeatherService | Self::Cams2WeatherService => "Weather Service",

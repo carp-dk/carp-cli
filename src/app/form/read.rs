@@ -47,11 +47,4 @@ impl Form {
     pub fn time(&self, key: &str) -> Option<carp_protocol::trigger::TimeOfDay> {
         self.value(key).and_then(FieldValue::as_time)
     }
-
-    pub fn set(&self, key: &str) -> Vec<String> {
-        self.value(key)
-            .and_then(FieldValue::as_set)
-            .unwrap_or_default()
-            .to_vec()
-    }
 }

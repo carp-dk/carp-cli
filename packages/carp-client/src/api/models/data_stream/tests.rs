@@ -27,15 +27,21 @@ fn a_data_type_is_written_as_one_dotted_string() {
     }
 }
 
-/// The API takes the two halves separately, so the split has to be the one
-/// CARP means: everything up to the last dot is the namespace.
+/// On the wire, `NamespacedIdSerializer` writes one dotted string; on read,
+/// both that string and the OpenAPI `{ namespace, name }` object are accepted.
 #[test]
-fn a_data_type_splits_at_the_last_dot() {
+fn a_data_type_serialises_as_a_dotted_string_and_reads_both_shapes() {
     let id: NamespacedId = "dk.cachet.carp.heartrate".parse().unwrap();
     assert_eq!(
         serde_json::to_value(&id).unwrap(),
-        serde_json::json!({ "namespace": "dk.cachet.carp", "name": "heartrate" })
+        "dk.cachet.carp.heartrate"
     );
+
+    let from_text: NamespacedId = serde_json::from_str("\"dk.cachet.carp.heartrate\"").unwrap();
+    let from_object: NamespacedId =
+        serde_json::from_str(r#"{"namespace":"dk.cachet.carp","name":"heartrate"}"#).unwrap();
+    assert_eq!(from_text, id);
+    assert_eq!(from_object, id);
 }
 
 #[test]
@@ -49,14 +55,14 @@ fn an_unqualified_data_type_is_passed_through_rather_than_refused() {
     assert!("   ".parse::<NamespacedId>().is_err());
 }
 
-/// A trimmed batch in the shape the hand-written serialiser is expected to
-/// produce: a bare list of sequences.
+/// A trimmed batch in the real `WS_JSON` shape CAWS returns: a bare list of
+/// sequences with dotted-string `dataType`.
 const BATCH_AS_LIST: &str = r#"[
   {
     "dataStream": {
       "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
       "deviceRoleName": "Primary Phone",
-      "dataType": { "namespace": "dk.cachet.carp", "name": "stepcount" }
+      "dataType": "dk.cachet.carp.stepcount"
     },
     "firstSequenceId": 40,
     "triggerIds": [1],
@@ -223,7 +229,83 @@ fn a_stream_is_addressed_by_deployment_device_and_type() {
         serde_json::json!({
             "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
             "deviceRoleName": "Primary Phone",
-            "dataType": { "namespace": "dk.cachet.carp", "name": "heartrate" }
+            "dataType": "dk.cachet.carp.heartrate"
         })
     );
+}
+
+#[test]
+fn data_stream_requests_and_status_match_caws_wire_format() {
+    use crate::api::endpoints::data_streams::DataStreamRequest;
+    use crate::api::models::protocol::DATA_STREAM_API_VERSION;
+
+    let stream = DataStreamId::new(
+        "df98d925-3ab4-4b78-8139-fea86d809dc5",
+        "Primary Phone",
+        "dk.cachet.carp.heartbeat".parse().unwrap(),
+    );
+    let get = serde_json::to_value(DataStreamRequest::GetDataStream {
+        data_stream: stream,
+        from_sequence_id: 0,
+        to_sequence_id_inclusive: Some(99),
+        api_version: DATA_STREAM_API_VERSION,
+    })
+    .unwrap();
+    assert_eq!(
+        get,
+        serde_json::json!({
+            "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
+            "dataStream": {
+                "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                "deviceRoleName": "Primary Phone",
+                "dataType": "dk.cachet.carp.heartbeat"
+            },
+            "fromSequenceId": 0,
+            "toSequenceIdInclusive": 99,
+            "apiVersion": "1.1"
+        })
+    );
+
+    let status_req = serde_json::to_value(DataStreamRequest::GetDataStreamsStatus {
+        study_deployment_id: "df98d925-3ab4-4b78-8139-fea86d809dc5".to_owned(),
+        api_version: DATA_STREAM_API_VERSION,
+    })
+    .unwrap();
+    assert_eq!(
+        status_req,
+        serde_json::json!({
+            "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStreamsStatus",
+            "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+            "apiVersion": "1.1"
+        })
+    );
+
+    let statuses: Vec<DataStreamStatus> = serde_json::from_str(
+        r#"[
+            {
+                "dataStream": {
+                    "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                    "deviceRoleName": "Primary Phone",
+                    "dataType": "dk.cachet.carp.heartbeat"
+                },
+                "lastSequenceId": 42,
+                "isOpen": true
+            },
+            {
+                "dataStream": {
+                    "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                    "deviceRoleName": "Primary Phone",
+                    "dataType": "dk.cachet.carp.location"
+                },
+                "lastSequenceId": null,
+                "isOpen": false
+            }
+        ]"#,
+    )
+    .unwrap();
+    assert_eq!(statuses.len(), 2);
+    assert_eq!(statuses[0].last_sequence_id, Some(42));
+    assert!(statuses[0].is_open);
+    assert_eq!(statuses[1].last_sequence_id, None);
+    assert!(!statuses[1].is_open);
 }
