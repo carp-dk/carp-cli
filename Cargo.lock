@@ -440,7 +440,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "carp-client"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "carp-protocol",
@@ -461,7 +461,7 @@ dependencies = [
 
 [[package]]
 name = "carp-dk"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "carp-client",
  "carp-protocol",
@@ -487,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "carp-protocol"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "serde",
@@ -498,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "carp-python"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "carp-client",
  "chrono",

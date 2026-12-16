@@ -1,13 +1,8 @@
 # Changelog
 
-All notable changes to `carp-cli` (Python bindings, `packages/carp-python`) will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-For changes across the whole workspace, see the [root changelog](../../CHANGELOG.md).
-
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-16
 
 ### Added
 
@@ -32,5 +27,6 @@ For changes across the whole workspace, see the [root changelog](../../CHANGELOG
 
 - Initial PyPI release of `carp-cli` (imported as `carp`): PyO3/maturin Python bindings over `carp-client` with shared CLI OAuth2 sessions, study/participant/deployment/data-stream/export/file methods, and `to_pandas()` DataFrame conversion.
 
-[unreleased]: https://github.com/carp-dk/carp-cli/compare/v0.2.1...HEAD
+[unreleased]: https://github.com/carp-dk/carp-cli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/carp-dk/carp-cli/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/carp-dk/carp-cli/releases/tag/v0.2.1

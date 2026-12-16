@@ -1,16 +1,13 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-Per-package changelogs are also maintained for:
+Per-package changelogs are at:
 - [`carp-client`](packages/carp-client/CHANGELOG.md)
 - [`carp-protocol`](packages/carp-protocol/CHANGELOG.md)
 - [`carp-cli` (Python)](packages/carp-python/CHANGELOG.md)
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-16
 
 ### Added
 
@@ -22,8 +19,7 @@ Per-package changelogs are also maintained for:
   - `files::get`, `files::delete`, and `files::FileFilter` (`original_name` + `query` filtering, also exposed on `Client.files` in Python).
   - `protocols::get_by`, `protocols::version_history`, and `protocols::get_all_for_owner` (`ProtocolServiceRequest.{GetBy, GetVersionHistoryFor, GetAllForOwner}`).
   - `ParticipantSortBy::InvitedOn` and per-service CARP Core 1.3 `ApiVersion` constants.
-- `carp-protocol` modeling and Studio form support for CAMS 2.0/3.0 and `carp_core` 3.0: `CustomProtocolDevice`, `BLEDevice` discovery fields (`name_prefix`, `min_rssi`, `timeout`), `LocationService` foreground notification fields, `NoOptions` / `Granularity` / `Interval` / `Historic` sampling configurations, `DelayedTrigger`, `AppLifecycleTrigger`, `RecurrentScheduledTrigger` schedule fields, `OneTimeTrigger::trigger_timestamp`, `RPDoubleAnswerFormat`, `RPQuestionStep::footnote`, task `expire` durations, and `FileDataEndPoint` / `SmartphoneApplicationData` fields.
-- Vendored `triplog.json` study protocol fixture and refreshed protocol round-trip corpus from `carp_study_app_configurations` (`edee736`).
+- `carp-protocol` modeling and Studio form support for CAMS 2.0/3.0 and `carp_core` 3.0
 - Homebrew tap publishing script (`.github/homebrew/tap.sh`) and contributor guide (`.github/CONTRIBUTING.md`).
 
 ### Changed
@@ -54,5 +50,6 @@ Per-package changelogs are also maintained for:
 - Initial public release of the `carp` CLI (`carp-dk`), terminal UI browser and protocol Studio, `carp-client` Rust library, `carp-protocol` domain model and validator, and `carp-cli` Python extension module.
 - OAuth2 authentication, study and participant browsing, data stream querying, export management, study file listing/downloading, protocol validation/editing/uploading, and shell completions.
 
-[unreleased]: https://github.com/carp-dk/carp-cli/compare/v0.2.1...HEAD
+[unreleased]: https://github.com/carp-dk/carp-cli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/carp-dk/carp-cli/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/carp-dk/carp-cli/releases/tag/v0.2.1
