@@ -6,7 +6,7 @@
 // This file is part of CARP CLI.
 // Unauthorized copying, modification, or distribution is prohibited.
 
-//! Data stream models (`data-stream-controller`, `study-deployment-controller`).
+//! Data stream models (`data-stream-controller`).
 //!
 //! A *data stream* is one kind of measurement from one device in one
 //! deployment — the heart rate from a participant's phone, say. It is the level
@@ -19,7 +19,7 @@ use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
 use serde::de::Error as DeError;
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::api::models::common::{CarpInstant, CarpUuid};
 
@@ -68,15 +68,52 @@ pub struct DeploymentStatistic {
     pub uploads: BTreeMap<String, i32>,
 }
 
+/// Status of one data stream in a deployment, as returned by
+/// `DataStreamServiceRequest.GetDataStreamsStatus` (`carp.core` 1.3.0).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DataStreamStatus {
+    pub data_stream: DataStreamId,
+    /// Sequence number of the last received measurement, or `None` before any
+    /// data arrives.
+    pub last_sequence_id: Option<i64>,
+    /// Whether the stream currently accepts incoming measurements.
+    pub is_open: bool,
+}
+
 /// A CARP type name, as `dk.cachet.carp.heartrate`.
 ///
-/// Sent as its two halves because that is what the API takes, but written and
-/// read as one dotted string, which is how everything else refers to it — the
-/// protocol documents, the study app, the people using them.
-#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+/// `carp.core-kotlin`'s `NamespacedIdSerializer` encodes it as one dotted
+/// string on the wire, which is what `WS_JSON` expects in both `GetDataStream`
+/// and `query-by-time` and what `DataStreamBatch` responses contain. Legacy
+/// `{ "namespace", "name" }` objects (from OpenAPI reflection) are still
+/// accepted on deserialisation.
+#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NamespacedId {
     pub namespace: String,
     pub name: String,
+}
+
+impl Serialize for NamespacedId {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for NamespacedId {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Wire {
+            Text(String),
+            Object { namespace: String, name: String },
+        }
+
+        match Wire::deserialize(deserializer)? {
+            Wire::Text(text) => text.parse().map_err(D::Error::custom),
+            Wire::Object { namespace, name } => Ok(Self { namespace, name }),
+        }
+    }
 }
 
 impl NamespacedId {

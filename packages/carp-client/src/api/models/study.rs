@@ -72,3 +72,70 @@ pub struct InactiveDeployment {
     pub deployment_id: CarpUuid,
     pub date_of_last_data_upload: Option<CarpInstant>,
 }
+
+/// Response of `GET /api/studies/{study-id}/data-uploads`.
+///
+/// Totals across the data streams of a study's deployed participant groups.
+/// This is CAWS's supported replacement for the disabled
+/// `/api/deployment-service/statistics` endpoint.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct StudyDataUploads {
+    pub study_id: String,
+    pub data_stream_count: i64,
+    pub measurement_count: i64,
+    pub last_data_upload_at: Option<CarpInstant>,
+}
+
+/// Response of `GET /api/studies/{study-id}/participantGroup/counts`.
+///
+/// Aggregate counts of participant-group deployment statuses for a study,
+/// avoiding transferring the full group status document when only counts are
+/// needed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DeploymentStatusCounts {
+    pub invited: u32,
+    pub deploying_devices: u32,
+    pub running: u32,
+    pub stopped: u32,
+    pub total: u32,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn data_uploads_and_status_counts_match_caws_dtos() {
+        let uploads: StudyDataUploads = serde_json::from_str(
+            r#"{
+                "studyId": "s1",
+                "dataStreamCount": 14,
+                "measurementCount": 98231,
+                "lastDataUploadAt": "2026-11-20T15:30:00Z"
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(uploads.study_id, "s1");
+        assert_eq!(uploads.data_stream_count, 14);
+        assert_eq!(uploads.measurement_count, 98_231);
+        assert!(uploads.last_data_upload_at.is_some());
+
+        let counts: DeploymentStatusCounts = serde_json::from_str(
+            r#"{
+                "invited": 3,
+                "deployingDevices": 1,
+                "running": 12,
+                "stopped": 2,
+                "total": 18
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(counts.invited, 3);
+        assert_eq!(counts.deploying_devices, 1);
+        assert_eq!(counts.running, 12);
+        assert_eq!(counts.stopped, 2);
+        assert_eq!(counts.total, 18);
+    }
+}

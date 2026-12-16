@@ -32,6 +32,9 @@ pub fn short_type(value: &str) -> &str {
 #[serde(rename_all = "camelCase", default)]
 pub struct ParticipantGroupStatus {
     pub groups: Vec<ParticipantGroup>,
+    /// Total matching participant groups before paging; `None` for unpaged
+    /// requests.
+    pub total: Option<u32>,
     /// Set when the endpoint answers with a bare status string rather than
     /// the group document.
     #[serde(skip)]
@@ -42,6 +45,7 @@ impl ParticipantGroupStatus {
     pub fn from_label(label: String) -> Self {
         Self {
             groups: Vec::new(),
+            total: None,
             label: Some(label),
         }
     }
@@ -105,6 +109,21 @@ impl ParticipantGroupStatus {
 pub struct ParticipantGroup {
     pub participant_group_id: CarpUuid,
     pub deployment_status: DeploymentStatus,
+    /// Participant account summaries attached by CAWS (`ParticipantAccount`),
+    /// including the latest data upload timestamp per participant.
+    pub participants: Vec<ParticipantGroupAccount>,
+}
+
+/// Account metadata attached to each member in `ParticipantGroupInfo`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ParticipantGroupAccount {
+    pub participant_id: CarpUuid,
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub email: Option<String>,
+    pub role: Option<String>,
+    pub date_of_last_data_upload: Option<CarpInstant>,
 }
 
 impl ParticipantGroup {
@@ -300,5 +319,44 @@ mod tests {
         let status = ParticipantGroupStatus::from_label("Running".to_owned());
         assert!(status.is_empty());
         assert_eq!(status.summary(), "Running");
+    }
+
+    #[test]
+    fn paged_group_status_reads_total_and_participant_accounts() {
+        let status: ParticipantGroupStatus = serde_json::from_str(
+            r#"{
+                "total": 42,
+                "groups": [{
+                    "participantGroupId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                    "deploymentStatus": {
+                        "__type": "dk.cachet.carp.deployments.application.StudyDeploymentStatus.Running",
+                        "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                        "deviceStatusList": [],
+                        "participantStatusList": []
+                    },
+                    "participants": [{
+                        "participantId": "0c1b0e6c-1111-2222-3333-444455556666",
+                        "firstName": "Alice",
+                        "lastName": "Example",
+                        "email": "alice@example.com",
+                        "role": "PARTICIPANT",
+                        "dateOfLastDataUpload": "2026-11-20T12:00:00Z"
+                    }]
+                }]
+            }"#,
+        )
+        .unwrap();
+
+        assert_eq!(status.total, Some(42));
+        assert_eq!(status.groups[0].participants.len(), 1);
+        assert_eq!(
+            status.groups[0].participants[0].email.as_deref(),
+            Some("alice@example.com")
+        );
+        assert!(
+            status.groups[0].participants[0]
+                .date_of_last_data_upload
+                .is_some()
+        );
     }
 }

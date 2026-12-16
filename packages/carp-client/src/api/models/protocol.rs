@@ -17,20 +17,100 @@
 //! read the payload. It is not the protocol's version and not this tool's; see
 //! [`API_VERSION`].
 
-use serde::{Deserialize, Serialize};
+use std::fmt;
+use std::str::FromStr;
 
-/// Version of the protocol service's own API that these requests speak.
+use serde::de::Error as DeError;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+/// Version of the CARP Core `ProtocolService` API (`carp.core-kotlin` 1.3.0).
 ///
 /// Distinct from [`carp_protocol::StudyProtocol::version`], which counts
 /// revisions of one protocol, and from the CLI's own version. It changes only
-/// when CARP changes the shape of these commands.
-pub const API_VERSION: ApiVersion = ApiVersion { major: 1, minor: 3 };
+/// when CARP Core changes the shape of these commands.
+pub const API_VERSION: ApiVersion = ApiVersion::new(1, 1);
 
-/// The `apiVersion` field every protocol-service command carries.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Version of `ProtocolFactoryService` in `carp.core-kotlin` 1.3.0.
+pub const PROTOCOL_FACTORY_API_VERSION: ApiVersion = ApiVersion::new(1, 1);
+
+/// Version of `DataStreamService` in `carp.core-kotlin` 1.3.0.
+pub const DATA_STREAM_API_VERSION: ApiVersion = ApiVersion::new(1, 1);
+
+/// Version of `DeploymentService` in `carp.core-kotlin` 1.3.0.
+pub const DEPLOYMENT_API_VERSION: ApiVersion = ApiVersion::new(1, 3);
+
+/// Version of `ParticipationService` in `carp.core-kotlin` 1.3.0.
+pub const PARTICIPATION_API_VERSION: ApiVersion = ApiVersion::new(1, 0);
+
+/// Version of `StudyService` in `carp.core-kotlin` 1.3.0.
+pub const STUDY_API_VERSION: ApiVersion = ApiVersion::new(1, 1);
+
+/// Version of `RecruitmentService` in `carp.core-kotlin` 1.3.0.
+pub const RECRUITMENT_API_VERSION: ApiVersion = ApiVersion::new(1, 3);
+
+/// The `apiVersion` field every CARP Core service command carries.
+///
+/// `carp.core-kotlin`'s `ApiVersionSerializer` writes a `"<major>.<minor>"`
+/// string on the wire (e.g. `"1.1"`). Springdoc's OpenAPI schema reflects the
+/// Kotlin data class as `{ "major", "minor" }`, so deserialisation accepts
+/// both forms while serialisation always emits the wire string CAWS expects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ApiVersion {
     pub major: u32,
     pub minor: u32,
+}
+
+impl ApiVersion {
+    pub const fn new(major: u32, minor: u32) -> Self {
+        Self { major, minor }
+    }
+}
+
+impl fmt::Display for ApiVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{}", self.major, self.minor)
+    }
+}
+
+impl FromStr for ApiVersion {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        let Some((major, minor)) = value.trim().split_once('.') else {
+            return Err(format!(
+                "invalid API version {value:?}: expected \"<major>.<minor>\""
+            ));
+        };
+        let major = major
+            .parse::<u32>()
+            .map_err(|_| format!("invalid API version major component in {value:?}"))?;
+        let minor = minor
+            .parse::<u32>()
+            .map_err(|_| format!("invalid API version minor component in {value:?}"))?;
+        Ok(Self { major, minor })
+    }
+}
+
+impl Serialize for ApiVersion {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for ApiVersion {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Wire {
+            Text(String),
+            Object { major: u32, minor: u32 },
+        }
+
+        match Wire::deserialize(deserializer)? {
+            Wire::Text(text) => text.parse().map_err(D::Error::custom),
+            Wire::Object { major, minor } => Ok(Self { major, minor }),
+        }
+    }
 }
 
 /// A command sent to `/api/protocol-service`.
@@ -68,6 +148,28 @@ pub enum ProtocolRequest {
         api_version: ApiVersion,
     },
 
+    /// Fetch one protocol revision (or the latest when `version_tag` is `None`).
+    #[serde(
+        rename = "dk.cachet.carp.protocols.infrastructure.ProtocolServiceRequest.GetBy",
+        rename_all = "camelCase"
+    )]
+    GetBy {
+        protocol_id: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        version_tag: Option<String>,
+        api_version: ApiVersion,
+    },
+
+    /// Fetch the latest revision of every protocol owned by `owner_id`.
+    #[serde(
+        rename = "dk.cachet.carp.protocols.infrastructure.ProtocolServiceRequest.GetAllForOwner",
+        rename_all = "camelCase"
+    )]
+    GetAllForOwner {
+        owner_id: String,
+        api_version: ApiVersion,
+    },
+
     /// The revisions CAWS holds for a protocol.
     #[serde(
         rename = "dk.cachet.carp.protocols.infrastructure.ProtocolServiceRequest.GetVersionHistoryFor",
@@ -101,6 +203,21 @@ impl ProtocolRequest {
         }
     }
 
+    pub fn get_by(protocol_id: String, version_tag: Option<String>) -> Self {
+        Self::GetBy {
+            protocol_id,
+            version_tag,
+            api_version: API_VERSION,
+        }
+    }
+
+    pub fn get_all_for_owner(owner_id: String) -> Self {
+        Self::GetAllForOwner {
+            owner_id,
+            api_version: API_VERSION,
+        }
+    }
+
     pub fn version_history(protocol_id: String) -> Self {
         Self::GetVersionHistoryFor {
             protocol_id,
@@ -110,25 +227,22 @@ impl ProtocolRequest {
 }
 
 /// One revision CAWS holds, as `GetVersionHistoryFor` returns it.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProtocolVersion {
     pub tag: String,
     pub date: String,
 }
 
-/// A protocol as `/api/protocols-overview` lists it.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
+/// A protocol as `/api/protocols-overview` and `/api/protocols/{id}/latest` return it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct ProtocolOverview {
-    #[serde(default)]
     pub owner_name: Option<String>,
-    #[serde(default)]
     pub version_tag: String,
-    #[serde(default)]
+    pub first_version_created_date: Option<String>,
     pub last_version_created_date: Option<String>,
     /// The protocol itself. Kept as raw JSON: the overview is a listing, and
     /// parsing every protocol in it to show a name would be wasteful.
-    #[serde(default)]
     pub snapshot: Option<serde_json::Value>,
 }
 

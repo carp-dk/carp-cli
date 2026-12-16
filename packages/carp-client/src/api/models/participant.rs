@@ -14,13 +14,14 @@ use crate::api::models::common::CarpInstant;
 
 pub const DEFAULT_PAGE_SIZE: u32 = 50;
 
-/// Sort keys the participant query accepts.
+/// Sort keys the participant query accepts (`ParticipantOrderBy` in CAWS).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ParticipantSortBy {
     #[default]
     AccountIdentity,
     IsDeployed,
+    InvitedOn,
 }
 
 impl ParticipantSortBy {
@@ -28,13 +29,15 @@ impl ParticipantSortBy {
         match self {
             Self::AccountIdentity => "identity",
             Self::IsDeployed => "deployed",
+            Self::InvitedOn => "invited",
         }
     }
 
     pub fn toggled(self) -> Self {
         match self {
             Self::AccountIdentity => Self::IsDeployed,
-            Self::IsDeployed => Self::AccountIdentity,
+            Self::IsDeployed => Self::InvitedOn,
+            Self::InvitedOn => Self::AccountIdentity,
         }
     }
 }
@@ -75,7 +78,10 @@ pub struct ParticipantQuery {
     pub sort_direction: SortDirection,
     /// Restrict to deployed (or not yet deployed) participants. Omitted when
     /// `None`, which returns every participant.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    ///
+    /// CAWS's Jackson 3 Kotlin mapper expects `isDeployed`, matching the
+    /// Kotlin property name rather than the JavaBeans-stripped `deployed`.
+    #[serde(rename = "isDeployed", skip_serializing_if = "Option::is_none")]
     pub deployed: Option<bool>,
 }
 
@@ -121,6 +127,9 @@ pub struct ParticipantSummary {
     pub account_identity: Option<String>,
     pub invited_on: Option<CarpInstant>,
     pub carp_user: bool,
+    /// CAWS serialises this property as `isDeployed`; `deployed` is kept as an
+    /// alias so older cached rows still decode.
+    #[serde(rename = "isDeployed", alias = "deployed")]
     pub deployed: bool,
 }
 
@@ -165,5 +174,51 @@ impl ParticipantSummary {
         } else {
             "anonymous"
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// CAWS's Jackson 3 Kotlin mapper uses `isDeployed` (pinned in
+    /// `OpenApiPropertyNamesTest`), not JavaBeans-stripped `deployed`.
+    #[test]
+    fn participant_query_and_summary_use_is_deployed_wire_name() {
+        let query = ParticipantQuery {
+            page: 0,
+            size: 25,
+            search: Some("alice".to_owned()),
+            sort_by: ParticipantSortBy::InvitedOn,
+            sort_direction: SortDirection::Desc,
+            deployed: Some(true),
+        };
+        let json = serde_json::to_value(&query).unwrap();
+        assert_eq!(json["isDeployed"], true);
+        assert!(json.get("deployed").is_none());
+        assert_eq!(json["sortBy"], "invitedOn");
+        assert_eq!(json["sortDirection"], "desc");
+
+        let from_caws: ParticipantSummary = serde_json::from_str(
+            r#"{
+                "participantId": "p1",
+                "accountIdentity": "alice@example.com",
+                "carpUser": true,
+                "isDeployed": true
+            }"#,
+        )
+        .unwrap();
+        assert!(from_caws.deployed);
+        assert_eq!(from_caws.deployment_label(), "deployed");
+
+        // Older local SQLite cache rows written as `deployed` still load.
+        let from_cache: ParticipantSummary = serde_json::from_str(
+            r#"{
+                "participantId": "p2",
+                "deployed": true
+            }"#,
+        )
+        .unwrap();
+        assert!(from_cache.deployed);
     }
 }
