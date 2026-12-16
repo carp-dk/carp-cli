@@ -269,11 +269,15 @@ pub enum DataCommand {
     Summary(DataSummary),
     /// The measurements one data stream holds
     Query(DataQuery),
-    /// Upload counts for one or more deployments
-    Statistics {
-        /// Deployment ids
-        #[arg(required = true, value_name = "DEPLOYMENT")]
-        deployments: Vec<String>,
+    /// Upload totals across all deployed participant groups of a study
+    Uploads {
+        /// Study id
+        study: String,
+    },
+    /// Stream sequence counts and open/closed status for one deployment
+    Status {
+        /// Study deployment id
+        deployment: String,
     },
 }
 
@@ -379,7 +383,10 @@ pub enum FilesCommand {
     List {
         /// Study id
         study: String,
-        /// Server-side query expression to filter by
+        /// Exact original filename to filter by (preferred over --query)
+        #[arg(long, value_name = "NAME")]
+        name: Option<String>,
+        /// Deprecated server-side RSQL query expression
         #[arg(long, value_name = "QUERY")]
         query: Option<String>,
     },

@@ -136,7 +136,8 @@ credential.
 | `carp deployments show <study> <id>` | Every device and participant on one |
 | `carp data summary <study>` | How much was collected, by task and day |
 | `carp data query <deployment>` | The measurements themselves |
-| `carp data statistics <deployment>…` | Upload counts |
+| `carp data uploads <study>` | Total streams, measurements and last upload for a study |
+| `carp data status <deployment>` | Per-stream sequence counts and open/closed status |
 | `carp export list\|create\|download\|delete` | Study data exports |
 | `carp files list\|download <study>` | Uploaded study files |
 | `carp protocol check\|show\|edit` | Study protocols |

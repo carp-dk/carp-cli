@@ -235,7 +235,51 @@ fn a_stream_is_addressed_by_deployment_device_and_type() {
 }
 
 #[test]
-fn data_stream_status_matches_caws_wire_format() {
+fn data_stream_requests_and_status_match_caws_wire_format() {
+    use crate::api::endpoints::data_streams::DataStreamRequest;
+    use crate::api::models::protocol::DATA_STREAM_API_VERSION;
+
+    let stream = DataStreamId::new(
+        "df98d925-3ab4-4b78-8139-fea86d809dc5",
+        "Primary Phone",
+        "dk.cachet.carp.heartbeat".parse().unwrap(),
+    );
+    let get = serde_json::to_value(DataStreamRequest::GetDataStream {
+        data_stream: stream,
+        from_sequence_id: 0,
+        to_sequence_id_inclusive: Some(99),
+        api_version: DATA_STREAM_API_VERSION,
+    })
+    .unwrap();
+    assert_eq!(
+        get,
+        serde_json::json!({
+            "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
+            "dataStream": {
+                "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+                "deviceRoleName": "Primary Phone",
+                "dataType": "dk.cachet.carp.heartbeat"
+            },
+            "fromSequenceId": 0,
+            "toSequenceIdInclusive": 99,
+            "apiVersion": "1.1"
+        })
+    );
+
+    let status_req = serde_json::to_value(DataStreamRequest::GetDataStreamsStatus {
+        study_deployment_id: "df98d925-3ab4-4b78-8139-fea86d809dc5".to_owned(),
+        api_version: DATA_STREAM_API_VERSION,
+    })
+    .unwrap();
+    assert_eq!(
+        status_req,
+        serde_json::json!({
+            "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStreamsStatus",
+            "studyDeploymentId": "df98d925-3ab4-4b78-8139-fea86d809dc5",
+            "apiVersion": "1.1"
+        })
+    );
+
     let statuses: Vec<DataStreamStatus> = serde_json::from_str(
         r#"[
             {

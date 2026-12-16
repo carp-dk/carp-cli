@@ -13,7 +13,6 @@
 //! at which CARP stores what a study collected, so it is the level at which
 //! anything reading a study's data has to ask.
 
-use std::collections::BTreeMap;
 use std::fmt;
 use std::str::FromStr;
 
@@ -51,21 +50,6 @@ impl DataStreamSummary {
     pub fn total(&self) -> i64 {
         self.data.iter().map(|point| point.quantity).sum()
     }
-}
-
-/// Per-deployment upload counts from `POST /api/deployment-service/statistics`.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct DeploymentStatistics {
-    /// deployment id -> statistic name -> counts
-    pub statistics: BTreeMap<String, BTreeMap<String, DeploymentStatistic>>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct DeploymentStatistic {
-    pub count: i32,
-    pub uploads: BTreeMap<String, i32>,
 }
 
 /// Status of one data stream in a deployment, as returned by

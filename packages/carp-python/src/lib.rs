@@ -301,6 +301,27 @@ impl Client {
         into_py(py, &status.groups)
     }
 
+    /// Aggregate deployment status counts for a study's participant groups.
+    fn deployment_counts(&self, py: Python<'_>, study_id: &str) -> PyResult<Py<PyAny>> {
+        let counts = self.call(
+            py,
+            studies::participant_group_counts(&self.client, study_id),
+        )?;
+        into_py(py, &counts)
+    }
+
+    /// Upload totals across all deployed participant groups of a study.
+    fn data_uploads(&self, py: Python<'_>, study_id: &str) -> PyResult<Py<PyAny>> {
+        let uploads = self.call(py, studies::data_uploads(&self.client, study_id))?;
+        into_py(py, &uploads)
+    }
+
+    /// Per-stream sequence counts and open/closed status for one deployment.
+    fn data_stream_status(&self, py: Python<'_>, deployment: &str) -> PyResult<Py<PyAny>> {
+        let streams = self.call(py, data_streams::status(&self.client, deployment))?;
+        into_py(py, &streams)
+    }
+
     /// The measurements one data stream holds, one dictionary per measurement.
     ///
     /// This is the flat form: the stream it came from is folded into every row,
@@ -390,7 +411,8 @@ impl Client {
         into_py(py, &exports)
     }
 
-    /// Ask the server to build an export. It is packaged in the background.
+    /// Ask the server to build an export. It is packaged in the background and
+    /// the queued export record is returned immediately.
     #[pyo3(signature = (study_id, deployments=None, active_only=false))]
     fn create_export(
         &self,
@@ -398,17 +420,23 @@ impl Client {
         study_id: &str,
         deployments: Option<Vec<String>>,
         active_only: bool,
-    ) -> PyResult<()> {
+    ) -> PyResult<Py<PyAny>> {
+        if deployments.as_ref().is_some_and(|ids| ids.len() > 1) {
+            return Err(PyValueError::new_err(
+                "CAWS supports exporting either the whole study or a single deployment",
+            ));
+        }
         let request = SummaryExportRequest {
             deployment_ids: deployments
                 .filter(|ids| !ids.is_empty())
                 .map(|ids| ids.into_iter().map(CarpUuid::new).collect()),
             active_deployments_only: active_only.then_some(true),
         };
-        self.call(
+        let created = self.call(
             py,
             exports::request_summary(&self.client, study_id, &request),
-        )
+        )?;
+        into_py(py, &created)
     }
 
     /// Download a finished export. Returns the path it was written to.
@@ -443,9 +471,19 @@ impl Client {
     }
 
     /// A study's uploaded files.
-    #[pyo3(signature = (study_id, query=None))]
-    fn files(&self, py: Python<'_>, study_id: &str, query: Option<&str>) -> PyResult<Py<PyAny>> {
-        let files = self.call(py, files::list(&self.client, study_id, query))?;
+    #[pyo3(signature = (study_id, original_name=None, query=None))]
+    fn files(
+        &self,
+        py: Python<'_>,
+        study_id: &str,
+        original_name: Option<&str>,
+        query: Option<&str>,
+    ) -> PyResult<Py<PyAny>> {
+        let filter = files::FileFilter {
+            original_name,
+            query,
+        };
+        let files = self.call(py, files::list(&self.client, study_id, &filter))?;
         into_py(py, &files)
     }
 
@@ -458,13 +496,7 @@ impl Client {
         file_id: i32,
         to: Option<std::path::PathBuf>,
     ) -> PyResult<String> {
-        let file = self
-            .call(py, files::list(&self.client, study_id, None))?
-            .into_iter()
-            .find(|file| file.id == file_id)
-            .ok_or_else(|| {
-                CarpNotFoundError::new_err(format!("no file {file_id} in study {study_id}"))
-            })?;
+        let file = self.call(py, files::get(&self.client, study_id, file_id))?;
 
         self.fetch(
             py,

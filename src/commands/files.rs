@@ -8,8 +8,7 @@
 
 //! `carp files` - what participants and researchers uploaded to a study.
 
-use carp_client::ApiError;
-use carp_client::api::endpoints::files;
+use carp_client::api::endpoints::files::{self, FileFilter};
 use carp_client::api::models::{StudyFile, format_instant};
 use color_eyre::Result;
 
@@ -21,7 +20,9 @@ use crate::transfer;
 pub async fn run(command: &FilesCommand, global: &Global) -> Result<()> {
     let session = connect(global).await?;
     match command {
-        FilesCommand::List { study, query } => list(&session, study, query.as_deref()).await,
+        FilesCommand::List { study, name, query } => {
+            list(&session, study, name.as_deref(), query.as_deref()).await
+        }
         FilesCommand::Download { study, file } => download(&session, study, *file).await,
     }
 }
@@ -42,17 +43,22 @@ impl Rows for StudyFile {
     }
 }
 
-async fn list(session: &Session, study: &str, query: Option<&str>) -> Result<()> {
-    let files = files::list(&session.client, study, query).await?;
+async fn list(
+    session: &Session,
+    study: &str,
+    original_name: Option<&str>,
+    query: Option<&str>,
+) -> Result<()> {
+    let filter = FileFilter {
+        original_name,
+        query,
+    };
+    let files = files::list(&session.client, study, &filter).await?;
     output::rows(&files, session.format)
 }
 
 async fn download(session: &Session, study: &str, file_id: i32) -> Result<()> {
-    let file = files::list(&session.client, study, None)
-        .await?
-        .into_iter()
-        .find(|file| file.id == file_id)
-        .ok_or_else(|| ApiError::NotFound(format!("no file {file_id} in study {study}")))?;
+    let file = files::get(&session.client, study, file_id).await?;
 
     transfer::to_disk(
         session,

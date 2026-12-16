@@ -12,19 +12,41 @@ use crate::api::client::CarpClient;
 use crate::api::error::ApiResult;
 use crate::api::models::StudyFile;
 
-/// Files uploaded for a study, optionally filtered by the server-side query
-/// expression the API accepts.
+/// Filters for `GET /api/studies/{study-id}/files`.
+///
+/// CAWS deprecated the general RSQL `query` parameter in favour of the direct
+/// `original_name` match; both are supported here.
+#[derive(Debug, Clone, Default)]
+pub struct FileFilter<'a> {
+    /// Exact original filename (`original_name` parameter, preferred by CAWS).
+    pub original_name: Option<&'a str>,
+    /// Deprecated RSQL filter expression (`query` parameter).
+    pub query: Option<&'a str>,
+}
+
+/// Files uploaded for a study, optionally filtered by `original_name` or
+/// deprecated RSQL `query`.
 pub async fn list(
     client: &CarpClient,
     study_id: &str,
-    query: Option<&str>,
+    filter: &FileFilter<'_>,
 ) -> ApiResult<Vec<StudyFile>> {
-    let params = query
-        .filter(|value| !value.is_empty())
-        .map(|value| vec![("query", value.to_owned())])
-        .unwrap_or_default();
+    let mut params = Vec::new();
+    if let Some(name) = filter.original_name.filter(|value| !value.is_empty()) {
+        params.push(("original_name", name.to_owned()));
+    }
+    if let Some(query) = filter.query.filter(|value| !value.is_empty()) {
+        params.push(("query", query.to_owned()));
+    }
     client
         .get_json(&format!("/api/studies/{study_id}/files"), &params)
+        .await
+}
+
+/// Metadata for one uploaded file (`GET /api/studies/{study-id}/files/{file-id}`).
+pub async fn get(client: &CarpClient, study_id: &str, file_id: i32) -> ApiResult<StudyFile> {
+    client
+        .get_json(&format!("/api/studies/{study_id}/files/{file_id}"), &[])
         .await
 }
 

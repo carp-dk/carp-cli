@@ -8,20 +8,20 @@
 
 //! `carp data` - what a study actually recorded.
 //!
-//! `summary` and `statistics` count; `query` returns the measurements
-//! themselves. `query` is the one anything analysing a study reaches for, and
-//! the one whose output is shaped for that: `--format ndjson` gives one
-//! measurement per line, `--format csv` gives a table with the stream folded
-//! into every row.
+//! `summary`, `uploads` and `status` report volume and stream state; `query`
+//! returns the measurements themselves. `query` is the one anything analysing
+//! a study reaches for, and the one whose output is shaped for that:
+//! `--format ndjson` gives one measurement per line, `--format csv` gives a
+//! table with the stream folded into every row.
 
 use carp_client::api::endpoints::data_streams::{self, SummaryQuery};
+use carp_client::api::endpoints::studies;
 use carp_client::api::models::{
-    DataPointCount, DataStreamId, MeasurementRow, NamespacedId, format_instant,
+    DataPointCount, DataStreamId, DataStreamStatus, MeasurementRow, NamespacedId, format_instant,
 };
 use chrono::{DateTime, Utc};
 use color_eyre::Result;
 use color_eyre::eyre::eyre;
-use serde::Serialize;
 
 use crate::cli::{DataCommand, DataQuery, DataSummary, Global};
 use crate::commands::{Session, connect};
@@ -33,7 +33,8 @@ pub async fn run(command: &DataCommand, global: &Global) -> Result<()> {
     match command {
         DataCommand::Summary(args) => summary(&session, args).await,
         DataCommand::Query(args) => query(&session, args).await,
-        DataCommand::Statistics { deployments } => statistics(&session, deployments).await,
+        DataCommand::Uploads { study } => uploads(&session, study).await,
+        DataCommand::Status { deployment } => status(&session, deployment).await,
     }
 }
 
@@ -153,45 +154,34 @@ async fn query(session: &Session, args: &DataQuery) -> Result<()> {
     output::rows(&rows, session.format)
 }
 
-/// Upload counts for one deployment, flattened from the nested response.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct StatisticRow {
-    deployment_id: String,
-    statistic: String,
-    count: i32,
-    uploads: usize,
+async fn uploads(session: &Session, study: &str) -> Result<()> {
+    let totals = studies::data_uploads(&session.client, study).await?;
+    let lines = vec![
+        ("study", totals.study_id.clone()),
+        ("data streams", totals.data_stream_count.to_string()),
+        ("measurements", totals.measurement_count.to_string()),
+        ("last upload", format_instant(totals.last_data_upload_at)),
+    ];
+    output::detail(&totals, &lines, session.format)
 }
 
-impl Rows for StatisticRow {
-    const HEADERS: &'static [&'static str] = &["deployment", "statistic", "count", "uploads"];
+impl Rows for DataStreamStatus {
+    const HEADERS: &'static [&'static str] =
+        &["deployment", "device", "type", "last sequence", "open"];
 
     fn cells(&self) -> Vec<String> {
         vec![
-            self.deployment_id.clone(),
-            self.statistic.clone(),
-            self.count.to_string(),
-            self.uploads.to_string(),
+            self.data_stream.study_deployment_id.to_string(),
+            self.data_stream.device_role_name.clone(),
+            self.data_stream.data_type.to_string(),
+            self.last_sequence_id
+                .map_or_else(|| "-".to_owned(), |id| id.to_string()),
+            if self.is_open { "yes" } else { "no" }.to_owned(),
         ]
     }
 }
 
-async fn statistics(session: &Session, deployments: &[String]) -> Result<()> {
-    let statistics =
-        data_streams::deployment_statistics(&session.client, deployments.to_vec()).await?;
-
-    let rows: Vec<StatisticRow> = statistics
-        .statistics
-        .iter()
-        .flat_map(|(deployment_id, named)| {
-            named.iter().map(move |(name, statistic)| StatisticRow {
-                deployment_id: deployment_id.clone(),
-                statistic: name.clone(),
-                count: statistic.count,
-                uploads: statistic.uploads.len(),
-            })
-        })
-        .collect();
-
-    output::rows(&rows, session.format)
+async fn status(session: &Session, deployment: &str) -> Result<()> {
+    let streams = data_streams::status(&session.client, deployment).await?;
+    output::rows(&streams, session.format)
 }

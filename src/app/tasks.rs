@@ -139,7 +139,7 @@ pub fn load_participants(
 
 pub fn load_files(client: CarpClient, tx: Tx, study_id: String) {
     tokio::spawn(async move {
-        match files::list(&client, &study_id, None).await {
+        match files::list(&client, &study_id, &files::FileFilter::default()).await {
             Ok(files) => {
                 let _ = tx.send(Message::Files { study_id, files });
             }
@@ -176,7 +176,7 @@ pub fn request_export(client: CarpClient, tx: Tx, study_id: String) {
     tokio::spawn(async move {
         let request = SummaryExportRequest::default();
         match exports::request_summary(&client, &study_id, &request).await {
-            Ok(()) => {
+            Ok(_export) => {
                 let _ = tx.send(Message::Notice(
                     "export requested - it appears as 'in progress' until the server finishes"
                         .to_owned(),

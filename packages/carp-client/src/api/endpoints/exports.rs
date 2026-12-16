@@ -13,7 +13,7 @@
 
 use crate::api::client::CarpClient;
 use crate::api::error::ApiResult;
-use crate::api::models::{Export, SummaryExportRequest};
+use crate::api::models::{AnonymousParticipantsExportRequest, Export, SummaryExportRequest};
 
 /// Every export belonging to a study, newest first.
 pub async fn list(client: &CarpClient, study_id: &str) -> ApiResult<Vec<Export>> {
@@ -24,15 +24,31 @@ pub async fn list(client: &CarpClient, study_id: &str) -> ApiResult<Vec<Export>>
     Ok(exports)
 }
 
-/// Ask the server to build a study data export.
+/// Ask the server to build a study data export, returning the queued [`Export`]
+/// (HTTP 202 Accepted) with its server-assigned id.
 pub async fn request_summary(
     client: &CarpClient,
     study_id: &str,
     request: &SummaryExportRequest,
-) -> ApiResult<()> {
+) -> ApiResult<Export> {
     client
-        .post_ok(
+        .post_json(
             &format!("/api/studies/{study_id}/exports/summaries"),
+            request,
+        )
+        .await
+}
+
+/// Ask the server to generate and export anonymous participant accounts,
+/// returning the queued [`Export`] (HTTP 202 Accepted).
+pub async fn request_anonymous_participants(
+    client: &CarpClient,
+    study_id: &str,
+    request: &AnonymousParticipantsExportRequest,
+) -> ApiResult<Export> {
+    client
+        .post_json(
+            &format!("/api/studies/{study_id}/exports/anonymous-participants"),
             request,
         )
         .await

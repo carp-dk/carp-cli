@@ -29,8 +29,7 @@ mod prelude {
     pub use super::common::{CarpInstant, CarpUuid, format_bytes, format_instant};
     pub use super::data_stream::{
         DataPointCount, DataStreamBatch, DataStreamId, DataStreamSequence, DataStreamStatus,
-        DataStreamSummary, DeploymentStatistic, DeploymentStatistics, Measurement, MeasurementRow,
-        NamespacedId,
+        DataStreamSummary, Measurement, MeasurementRow, NamespacedId,
     };
     pub use super::deployment::{
         DeploymentStatus, DeviceInfo, DeviceStatus, ParticipantGroup, ParticipantGroupAccount,

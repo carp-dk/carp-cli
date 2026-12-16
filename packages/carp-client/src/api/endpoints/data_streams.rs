@@ -6,16 +6,15 @@
 // This file is part of CARP CLI.
 // Unauthorized copying, modification, or distribution is prohibited.
 
-//! Uploaded-data endpoints (`data-stream-controller`,
-//! `study-deployment-controller`).
+//! Uploaded-data endpoints (`data-stream-controller`).
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 
 use crate::api::client::CarpClient;
 use crate::api::error::ApiResult;
-use crate::api::models::protocol::{API_VERSION, ApiVersion};
-use crate::api::models::{DataStreamBatch, DataStreamId, DataStreamSummary, DeploymentStatistics};
+use crate::api::models::protocol::{ApiVersion, DATA_STREAM_API_VERSION};
+use crate::api::models::{DataStreamBatch, DataStreamId, DataStreamStatus, DataStreamSummary};
 
 /// Arguments of `GET /api/data-stream-service/summary`.
 ///
@@ -53,25 +52,6 @@ pub async fn summary(client: &CarpClient, query: &SummaryQuery) -> ApiResult<Dat
         .await
 }
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct StatisticsRequest {
-    deployment_ids: Vec<String>,
-}
-
-/// Upload counts per deployment.
-pub async fn deployment_statistics(
-    client: &CarpClient,
-    deployment_ids: Vec<String>,
-) -> ApiResult<DeploymentStatistics> {
-    client
-        .post_json(
-            "/api/deployment-service/statistics",
-            &StatisticsRequest { deployment_ids },
-        )
-        .await
-}
-
 /// The measurements one stream holds within a window of wall-clock time.
 ///
 /// `POST /api/data-stream-service/query-by-time`
@@ -96,14 +76,14 @@ pub async fn query_by_time(
         .await
 }
 
-/// A command sent to `/api/data-stream-service`.
+/// A read-only command sent to `/api/data-stream-service`.
 ///
-/// Only the read is modelled. Opening, appending to and closing streams is the
-/// study app's job — this client reads what a study collected, and an
-/// `AppendToDataStreams` sent by hand would be writing participant data.
+/// Only the read operations are modelled. Opening, appending to and closing
+/// streams is the study app's job — this client reads what a study collected,
+/// and an `AppendToDataStreams` sent by hand would be writing participant data.
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "__type")]
-enum DataStreamRequest {
+pub(crate) enum DataStreamRequest {
     #[serde(
         rename = "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
         rename_all = "camelCase"
@@ -113,6 +93,15 @@ enum DataStreamRequest {
         from_sequence_id: i64,
         #[serde(skip_serializing_if = "Option::is_none")]
         to_sequence_id_inclusive: Option<i64>,
+        api_version: ApiVersion,
+    },
+
+    #[serde(
+        rename = "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStreamsStatus",
+        rename_all = "camelCase"
+    )]
+    GetDataStreamsStatus {
+        study_deployment_id: String,
         api_version: ApiVersion,
     },
 }
@@ -136,7 +125,27 @@ pub async fn get_data_stream(
                 data_stream: stream.clone(),
                 from_sequence_id,
                 to_sequence_id_inclusive,
-                api_version: API_VERSION,
+                api_version: DATA_STREAM_API_VERSION,
+            },
+        )
+        .await
+}
+
+/// Status of every configured data stream in `study_deployment_id`.
+///
+/// `POST /api/data-stream-service`, the `carp.core` 1.3.0
+/// `GetDataStreamsStatus` command. Reports each stream's last received
+/// sequence id (if any) and whether it is still open for uploads.
+pub async fn status(
+    client: &CarpClient,
+    study_deployment_id: &str,
+) -> ApiResult<Vec<DataStreamStatus>> {
+    client
+        .post_json(
+            "/api/data-stream-service",
+            &DataStreamRequest::GetDataStreamsStatus {
+                study_deployment_id: study_deployment_id.to_owned(),
+                api_version: DATA_STREAM_API_VERSION,
             },
         )
         .await
