@@ -30,6 +30,7 @@ dev = ["pytest>=7"]
 
 [project.urls]
 Repository = "https://github.com/carp-dk/carp-cli"
+Changelog = "https://github.com/carp-dk/carp-cli/blob/main/packages/carp-python/CHANGELOG.md"
 
 [tool.maturin]
 # A mixed layout: the compiled extension lands inside the pure-Python package

@@ -5,32 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+Per-package changelogs are also maintained for:
+- [`carp-client`](packages/carp-client/CHANGELOG.md)
+- [`carp-protocol`](packages/carp-protocol/CHANGELOG.md)
+- [`carp-cli` (Python)](packages/carp-python/CHANGELOG.md)
+
 ## [Unreleased]
 
 ### Added
 
-- `carp data uploads <study>` and `carp data status <deployment>` CLI commands, backed by `CarpClient::study_data_uploads` and `CarpClient::data_stream_status` (`DataStreamServiceRequest.GetDataStreamsStatus`) and exposed in the Python bindings (`carp-cli`).
+- `carp data uploads <study>` and `carp data status <deployment>` CLI commands, backed by `studies::data_uploads` and `data_streams::status` (`DataStreamServiceRequest.GetDataStreamsStatus`) and exposed in Python as `Client.data_uploads` and `Client.data_stream_status`.
 - `carp-client` endpoints and DTOs for CAWS 2.7 / `carp.core` 1.3:
-  - `study_deployment_counts` (`GET /api/studies/{study-id}/participantGroup/counts`, also exposed in Python).
-  - `create_anonymous_participants_export` (`POST /api/studies/{study-id}/exports/anonymous-participants`).
-  - `upload_file` and `delete_file` for study files.
-  - `get_protocol`, `protocol_versions`, and `owner_protocols` (`ProtocolServiceRequest.GetBy`, `GetVersionHistoryFor`, `GetAllForOwner`).
-  - `ParticipantSortBy::InvitedOn` and paged `ParticipantGroupStatus` (`total` and `ParticipantGroupAccount`).
-- `carp-protocol` modeling and Studio form support for CAMS 3.x / `carp_core` 3.0 types: `HealthService`, `PolarDevice`, Polar sampling configurations, CAMS 3.x weather/air-quality API key fields, `OneTimeTrigger`, `NoOpTrigger`, `AppLifecycleTrigger`, `RecurrentScheduledTrigger` end/remember fields, `VideoUserTask`, `RPFormStep` flags, and additional survey answer formats.
+  - `studies::participant_group_counts` (`GET /api/studies/{study-id}/participantGroup/counts`, exposed in Python as `Client.deployment_counts`).
+  - `studies::participant_group_status_filtered`, `ParticipantGroupAccount`, and `ParticipantGroupStatus::total`.
+  - `exports::request_anonymous_participants` (`POST /api/studies/{study-id}/exports/anonymous-participants`).
+  - `files::get`, `files::delete`, and `files::FileFilter` (`original_name` + `query` filtering, also exposed on `Client.files` in Python).
+  - `protocols::get_by`, `protocols::version_history`, and `protocols::get_all_for_owner` (`ProtocolServiceRequest.{GetBy, GetVersionHistoryFor, GetAllForOwner}`).
+  - `ParticipantSortBy::InvitedOn` and per-service CARP Core 1.3 `ApiVersion` constants.
+- `carp-protocol` modeling and Studio form support for CAMS 2.0/3.0 and `carp_core` 3.0: `CustomProtocolDevice`, `BLEDevice` discovery fields (`name_prefix`, `min_rssi`, `timeout`), `LocationService` foreground notification fields, `NoOptions` / `Granularity` / `Interval` / `Historic` sampling configurations, `DelayedTrigger`, `AppLifecycleTrigger`, `RecurrentScheduledTrigger` schedule fields, `OneTimeTrigger::trigger_timestamp`, `RPDoubleAnswerFormat`, `RPQuestionStep::footnote`, task `expire` durations, and `FileDataEndPoint` / `SmartphoneApplicationData` fields.
 - Vendored `triplog.json` study protocol fixture and refreshed protocol round-trip corpus from `carp_study_app_configurations` (`edee736`).
 - Homebrew tap publishing script (`.github/homebrew/tap.sh`) and contributor guide (`.github/CONTRIBUTING.md`).
 
 ### Changed
 
-- `carp files download` and `CarpClient::download_file` now stream directly from `GET /api/studies/{study-id}/files/{id}/download` instead of making an extra metadata lookup first.
-- `carp export create --deployment` now accepts at most one deployment ID, matching CAWS 2.7 (export either the whole study or a single deployment).
+- `carp files download` and `files::download_path` now target `GET /api/studies/{study-id}/files/{id}/download` directly, and `Client.download_file` fetches single-file metadata via `files::get` instead of listing all study files.
+- `carp export create --deployment` and Python `Client.create_export` now accept at most one deployment ID (matching CAWS 2.7), and `exports::request_summary` / `Client.create_export` return the queued `Export` record.
 - Studio device, measure, sampling, and trigger forms now use direct text entry instead of vocabulary pickers.
 - Minimum supported Python version for `carp-cli` wheels raised from 3.9 to 3.11 (`abi3-py311`).
 
 ### Removed
 
 - `carp-catalog` crate, `carp protocol sync`, `carp protocol catalog`, the Studio Catalog tab, and the `GITHUB_TOKEN` runtime requirement.
-- `carp data statistics`, `CarpClient::deployment_statistics`, and `DeploymentStatistics` / `DeploymentStatistic`, whose backing `/api/deployment-service/statistics` endpoint is disabled in CAWS 2.7 (replaced by `carp data uploads` and `carp data status`).
+- `carp data statistics`, `data_streams::deployment_statistics`, and `DeploymentStatistics` / `DeploymentStatistic`, whose backing `/api/deployment-service/statistics` endpoint is disabled in CAWS 2.7 (replaced by `carp data uploads` and `carp data status`).
 
 ### Fixed
 
