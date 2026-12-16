@@ -25,6 +25,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
+dirs = "7"
 
 # The workspace crates depend on each other by path *and* version. The path is
 # what a local build uses; the version is what cargo substitutes when
@@ -102,7 +103,7 @@ webbrowser = "1"
 
 # Errors + paths
 color-eyre = "0.6.5"
-dirs = "6"
+dirs.workspace = true
 
 # Restoring the default SIGPIPE disposition, so `carp … | head` ends quietly
 [target.'cfg(unix)'.dependencies]
