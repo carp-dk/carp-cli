@@ -85,3 +85,37 @@ fn a_watched_task_can_be_renamed() {
     immediate.set_watched_task("New name");
     assert_eq!(immediate.watched_task(), None);
 }
+
+#[test]
+fn cams2_recurrent_delayed_and_lifecycle_triggers_round_trip() {
+    let recurrent = serde_json::json!({
+        "__type": "dk.cachet.carp.common.application.triggers.RecurrentScheduledTrigger",
+        "sourceDeviceRoleName": "Smartphone",
+        "type": "daily",
+        "time": { "hour": 20, "minute": 0, "second": 0 },
+        "separationCount": 0
+    });
+    let parsed: Trigger = serde_json::from_value(recurrent.clone()).unwrap();
+    assert_eq!(parsed.kind(), Some(TriggerKind::RecurrentScheduled));
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), recurrent);
+
+    let delayed = serde_json::json!({
+        "__type": "dk.cachet.carp.common.application.triggers.DelayedTrigger",
+        "sourceDeviceRoleName": "Health Service",
+        "delay": 30_000_000i64
+    });
+    let parsed: Trigger = serde_json::from_value(delayed.clone()).unwrap();
+    assert_eq!(parsed.kind(), Some(TriggerKind::Delayed));
+    assert_eq!(parsed.schedule_label(), "after 30s");
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), delayed);
+
+    let lifecycle = serde_json::json!({
+        "__type": "dk.cachet.carp.common.application.triggers.AppLifecycleTrigger",
+        "sourceDeviceRoleName": "Health Service",
+        "states": ["resumed"]
+    });
+    let parsed: Trigger = serde_json::from_value(lifecycle.clone()).unwrap();
+    assert_eq!(parsed.kind(), Some(TriggerKind::AppLifecycle));
+    assert_eq!(parsed.schedule_label(), "on app resumed");
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), lifecycle);
+}

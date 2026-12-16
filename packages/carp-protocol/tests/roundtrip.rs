@@ -137,6 +137,13 @@ const KNOWN_UPSTREAM_DEFECTS: &[(&str, &str, &str)] = &[
         "trigger 15",
         "watches \"pro.instruction.title\", which is not a task in this protocol",
     ),
+    // Two distinct keynote survey tasks in UbiLife 2026 were both named
+    // "Keynote 1 Survey " (including a trailing space).
+    (
+        "ubilife",
+        "task \"Keynote 1 Survey \"",
+        "name is used twice",
+    ),
 ];
 
 /// Every reference protocol must pass validation with no errors, bar the

@@ -55,12 +55,50 @@ pub enum KnownSamplingConfiguration {
         health_data_types: Vec<String>,
     },
 
-    /// Take a single location fix rather than a stream of them.
+    /// Take a single location fix or stream locations at an optional period.
     #[serde(
         rename = "dk.cachet.carp.common.application.sampling.LocationSamplingConfiguration",
         rename_all = "camelCase"
     )]
-    Location { once: bool },
+    Location {
+        once: bool,
+        /// Optional sampling period in microseconds.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        period: Option<Micros>,
+    },
+
+    /// Sample on a fixed timer interval (`IntervalSamplingConfiguration`).
+    #[serde(
+        rename = "dk.cachet.carp.common.application.sampling.IntervalSamplingConfiguration",
+        rename_all = "camelCase"
+    )]
+    Interval {
+        /// Microseconds between samples.
+        interval: Micros,
+    },
+
+    /// Sample over a sliding window (`HistoricSamplingConfiguration`).
+    #[serde(
+        rename = "dk.cachet.carp.common.application.sampling.HistoricSamplingConfiguration",
+        rename_all = "camelCase"
+    )]
+    Historic {
+        past: Micros,
+        future: Micros,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        last_time: Option<String>,
+    },
+
+    /// No configuration options (`NoOptionsSamplingConfiguration`).
+    #[serde(rename = "dk.cachet.carp.common.application.sampling.NoOptionsSamplingConfiguration")]
+    NoOptions {},
+
+    /// Coarse/Balanced/Detailed granularity (`GranularitySamplingConfiguration`).
+    #[serde(
+        rename = "dk.cachet.carp.common.application.sampling.GranularitySamplingConfiguration",
+        rename_all = "camelCase"
+    )]
+    Granularity { granularity: String },
 
     /// Sample in bursts: collect for `duration`, every `interval`.
     ///
@@ -107,7 +145,10 @@ impl SamplingConfiguration {
 
     /// A one-shot location fix.
     pub fn location_once() -> Self {
-        Self::Known(KnownSamplingConfiguration::Location { once: true })
+        Self::Known(KnownSamplingConfiguration::Location {
+            once: true,
+            period: None,
+        })
     }
 
     /// A one-line summary for the editor.
@@ -122,12 +163,24 @@ impl SamplingConfiguration {
                 health_data_types.len(),
                 past.human()
             ),
-            Self::Known(KnownSamplingConfiguration::Location { once }) => {
+            Self::Known(KnownSamplingConfiguration::Location { once, period }) => {
                 if *once {
                     "single fix".to_owned()
+                } else if let Some(period) = period {
+                    format!("every {}", period.human())
                 } else {
                     "continuous".to_owned()
                 }
+            }
+            Self::Known(KnownSamplingConfiguration::Interval { interval }) => {
+                format!("every {}", interval.human())
+            }
+            Self::Known(KnownSamplingConfiguration::Historic { past, .. }) => {
+                format!("{} back", past.human())
+            }
+            Self::Known(KnownSamplingConfiguration::NoOptions {}) => "default".to_owned(),
+            Self::Known(KnownSamplingConfiguration::Granularity { granularity }) => {
+                granularity.clone()
             }
             Self::Known(KnownSamplingConfiguration::Periodic { interval, duration }) => {
                 format!("{} every {}", duration.human(), interval.human())

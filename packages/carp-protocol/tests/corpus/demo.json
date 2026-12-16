@@ -1,5 +1,6 @@
 {
  "applicationData": {
+  "protocolApiLevel": "2.0",
   "studyDescription": {
    "__type": "StudyDescription",
    "title": "study.description.title",
@@ -29,10 +30,9 @@
    "compress": true
   }
  },
- "id": "71b71133-ebbf-436c-851f-73cac1df3d36",
- "createdOn": "2025-10-23T07:46:11.643113Z",
+ "id": "77e1880e-5ba5-47d5-bb38-46dafce25fa1",
+ "createdOn": "2026-09-17T18:49:48.142818Z",
  "version": 0,
- "description": "study.description.description",
  "ownerId": "979b408d-784e-4b1b-bb1e-ff9204e072f3",
  "name": "CARP Demo Protocol",
  "participantRoles": [
@@ -43,8 +43,8 @@
  ],
  "primaryDevices": [
   {
-   "__type": "dk.cachet.carp.common.application.devices.Smartphone",
-   "roleName": "Primary Phone",
+   "__type": "dk.carp.cams.devices.Smartphone",
+   "roleName": "Smartphone",
    "isOptional": false,
    "defaultSamplingConfiguration": {},
    "isPrimaryDevice": true
@@ -52,7 +52,7 @@
  ],
  "connectedDevices": [
   {
-   "__type": "dk.cachet.carp.common.application.devices.LocationService",
+   "__type": "dk.carp.cams.devices.LocationService",
    "roleName": "Location Service",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
@@ -62,70 +62,87 @@
    "notificationOnTapBringToFront": false
   },
   {
-   "__type": "dk.cachet.carp.common.application.devices.WeatherService",
+   "__type": "dk.carp.cams.devices.WeatherService",
    "roleName": "Weather Service",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
    "apiKey": "12b6e28582eb9298577c734a31ba9f4f"
   },
   {
-   "__type": "dk.cachet.carp.common.application.devices.AirQualityService",
+   "__type": "dk.carp.cams.devices.AirQualityService",
    "roleName": "Air Quality Service",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
    "apiKey": "9e538456b2b85c92647d8b65090e29f957638c77"
   },
   {
-   "__type": "dk.cachet.carp.common.application.devices.HealthService",
+   "__type": "dk.carp.cams.devices.HealthService",
    "roleName": "Health Service",
    "isOptional": true,
-   "defaultSamplingConfiguration": {}
+   "defaultSamplingConfiguration": {
+    "dk.cachet.carp.health": {
+     "__type": "dk.cachet.carp.common.application.sampling.HealthSamplingConfiguration",
+     "past": 86400000000,
+     "future": 86400000000,
+     "healthDataTypes": [
+      "WEIGHT",
+      "HEIGHT",
+      "HEART_RATE",
+      "STEPS"
+     ]
+    }
+   }
   },
   {
-   "__type": "dk.cachet.carp.common.application.devices.PolarDevice",
+   "__type": "dk.carp.cams.devices.PolarDevice",
    "roleName": "Polar HR Sensor",
    "isOptional": true,
-   "defaultSamplingConfiguration": {}
+   "defaultSamplingConfiguration": {},
+   "serviceUuids": [],
+   "namePrefix": "Polar",
+   "allowDuplicates": true
   },
   {
-   "__type": "dk.cachet.carp.common.application.devices.MovesenseDevice",
+   "__type": "dk.carp.cams.devices.MovesenseDevice",
    "roleName": "Movesense ECG Device",
    "isOptional": true,
    "defaultSamplingConfiguration": {},
-   "deviceType": "UNKNOWN"
+   "serviceUuids": [],
+   "namePrefix": "Movesense",
+   "allowDuplicates": true
   }
  ],
  "connections": [
   {
    "roleName": "Location Service",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   },
   {
    "roleName": "Weather Service",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   },
   {
    "roleName": "Air Quality Service",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   },
   {
    "roleName": "Health Service",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   },
   {
    "roleName": "Polar HR Sensor",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   },
   {
    "roleName": "Movesense ECG Device",
-   "connectedToRoleName": "Primary Phone"
+   "connectedToRoleName": "Smartphone"
   }
  ],
  "assignedDevices": {},
  "tasks": [
   {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #7",
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Smartphone",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -138,98 +155,66 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.completedtask"
+    }
+   ]
+  },
+  {
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Location Service",
+   "measures": [
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.error"
     },
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
+     "type": "dk.cachet.carp.triggeredtask"
     },
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
+     "type": "dk.cachet.carp.completedtask"
+    }
+   ]
+  },
+  {
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Weather Service",
+   "measures": [
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.error"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.triggeredtask"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedtask"
+    }
+   ]
+  },
+  {
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Air Quality Service",
+   "measures": [
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.error"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.triggeredtask"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedtask"
     }
    ]
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
    "name": "Task #8",
-   "measures": [
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.error"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.triggeredtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
-    }
-   ]
-  },
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #9",
-   "measures": [
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.error"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.triggeredtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
-    }
-   ]
-  },
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #10",
-   "measures": [
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.error"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.triggeredtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
-    }
-   ]
-  },
-  {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #11",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -267,7 +252,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #12",
+   "name": "Task #9",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -281,7 +266,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #13",
+   "name": "Task #10",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -291,7 +276,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #14",
+   "name": "Task #11",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -300,8 +285,8 @@
    ]
   },
   {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #15",
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Health Service",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -314,20 +299,12 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
     }
    ]
   },
   {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #16",
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Polar HR Sensor",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -340,20 +317,12 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
     }
    ]
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #17",
+   "name": "Task #12",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -362,8 +331,8 @@
    ]
   },
   {
-   "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #18",
+   "__type": "dk.cachet.carp.common.application.tasks.MonitoringTask",
+   "name": "Monitoring Movesense ECG Device",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -376,20 +345,12 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.completedtask"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.heartbeat"
-    },
-    {
-     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
-     "type": "dk.cachet.carp.completedapptask"
     }
    ]
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.BackgroundTask",
-   "name": "Task #19",
+   "name": "Task #13",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -403,7 +364,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.AppTask",
-   "name": "Task #20",
+   "name": "Task #14",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -412,6 +373,10 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.weather"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.sensing"
     }
    ],
    "type": "sensing",
@@ -422,7 +387,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
-   "name": "Task #21",
+   "name": "Task #15",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -431,6 +396,10 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.survey"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.survey"
     }
    ],
    "type": "survey",
@@ -624,7 +593,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
-   "name": "Task #22",
+   "name": "Task #16",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -633,6 +602,10 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.survey"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.survey"
     }
    ],
    "type": "survey",
@@ -746,7 +719,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.AppTask",
-   "name": "Task #23",
+   "name": "Task #17",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -759,6 +732,10 @@
       "__type": "dk.cachet.carp.common.application.sampling.LocationSamplingConfiguration",
       "once": true
      }
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.audio"
     }
    ],
    "type": "audio",
@@ -770,11 +747,15 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.AppTask",
-   "name": "Task #24",
+   "name": "Task #18",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.image"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.image"
     }
    ],
    "type": "image",
@@ -786,11 +767,15 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
-   "name": "Task #25",
+   "name": "Task #19",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.survey"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.cognition"
     }
    ],
    "type": "cognition",
@@ -835,7 +820,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.HealthAppTask",
-   "name": "Task #27",
+   "name": "Task #21",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -867,7 +852,7 @@
   },
   {
    "__type": "dk.cachet.carp.common.application.tasks.RPAppTask",
-   "name": "Task #26",
+   "name": "Task #20",
    "measures": [
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
@@ -876,6 +861,10 @@
     {
      "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
      "type": "dk.cachet.carp.survey"
+    },
+    {
+     "__type": "dk.cachet.carp.common.application.tasks.Measure.DataStream",
+     "type": "dk.cachet.carp.completedapptask.survey"
     }
    ],
    "type": "survey",
@@ -948,7 +937,7 @@
  "triggers": {
   "0": {
    "__type": "dk.cachet.carp.common.application.triggers.NoOpTrigger",
-   "sourceDeviceRoleName": "Primary Phone"
+   "sourceDeviceRoleName": "Smartphone"
   },
   "1": {
    "__type": "dk.cachet.carp.common.application.triggers.NoOpTrigger",
@@ -964,7 +953,7 @@
   },
   "4": {
    "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
-   "sourceDeviceRoleName": "Primary Phone"
+   "sourceDeviceRoleName": "Smartphone"
   },
   "5": {
    "__type": "dk.cachet.carp.common.application.triggers.ImmediateTrigger",
@@ -1002,171 +991,171 @@
   },
   "13": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #20"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #14"
   },
   "14": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #21"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #15"
   },
   "15": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #22"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #16"
   },
   "16": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #23"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #17"
   },
   "17": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #24"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #18"
   },
   "18": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #25"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #19"
   },
   "19": {
    "__type": "dk.cachet.carp.common.application.triggers.NoUserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #27"
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #21"
   },
   "20": {
    "__type": "dk.cachet.carp.common.application.triggers.UserTaskTrigger",
-   "sourceDeviceRoleName": "Primary Phone",
-   "taskName": "Task #25",
+   "sourceDeviceRoleName": "Smartphone",
+   "taskName": "Task #19",
    "triggerCondition": "done"
   }
  },
  "taskControls": [
   {
    "triggerId": 0,
-   "taskName": "Task #7",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Monitoring Smartphone",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 1,
-   "taskName": "Task #8",
+   "taskName": "Monitoring Location Service",
    "destinationDeviceRoleName": "Location Service",
    "control": "Start"
   },
   {
    "triggerId": 2,
-   "taskName": "Task #9",
+   "taskName": "Monitoring Weather Service",
    "destinationDeviceRoleName": "Weather Service",
    "control": "Start"
   },
   {
    "triggerId": 3,
-   "taskName": "Task #10",
+   "taskName": "Monitoring Air Quality Service",
    "destinationDeviceRoleName": "Air Quality Service",
    "control": "Start"
   },
   {
    "triggerId": 4,
-   "taskName": "Task #11",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #8",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 5,
-   "taskName": "Task #12",
+   "taskName": "Task #9",
    "destinationDeviceRoleName": "Location Service",
    "control": "Start"
   },
   {
    "triggerId": 6,
-   "taskName": "Task #13",
+   "taskName": "Task #10",
    "destinationDeviceRoleName": "Weather Service",
    "control": "Start"
   },
   {
    "triggerId": 7,
-   "taskName": "Task #14",
+   "taskName": "Task #11",
    "destinationDeviceRoleName": "Air Quality Service",
    "control": "Start"
   },
   {
    "triggerId": 8,
-   "taskName": "Task #15",
+   "taskName": "Monitoring Health Service",
    "destinationDeviceRoleName": "Health Service",
    "control": "Start"
   },
   {
    "triggerId": 9,
-   "taskName": "Task #16",
+   "taskName": "Monitoring Polar HR Sensor",
    "destinationDeviceRoleName": "Polar HR Sensor",
    "control": "Start"
   },
   {
    "triggerId": 10,
-   "taskName": "Task #17",
+   "taskName": "Task #12",
    "destinationDeviceRoleName": "Polar HR Sensor",
    "control": "Start"
   },
   {
    "triggerId": 11,
-   "taskName": "Task #18",
+   "taskName": "Monitoring Movesense ECG Device",
    "destinationDeviceRoleName": "Movesense ECG Device",
    "control": "Start"
   },
   {
    "triggerId": 12,
-   "taskName": "Task #19",
+   "taskName": "Task #13",
    "destinationDeviceRoleName": "Movesense ECG Device",
    "control": "Start"
   },
   {
    "triggerId": 13,
-   "taskName": "Task #20",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #14",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 14,
-   "taskName": "Task #21",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #15",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 15,
-   "taskName": "Task #22",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #16",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 16,
-   "taskName": "Task #23",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #17",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 17,
-   "taskName": "Task #24",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #18",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 18,
-   "taskName": "Task #25",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #19",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 19,
-   "taskName": "Task #27",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #21",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   },
   {
    "triggerId": 20,
-   "taskName": "Task #26",
-   "destinationDeviceRoleName": "Primary Phone",
+   "taskName": "Task #20",
+   "destinationDeviceRoleName": "Smartphone",
    "control": "Start"
   }
  ],

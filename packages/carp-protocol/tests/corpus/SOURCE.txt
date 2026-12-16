@@ -6,9 +6,9 @@ vendored so the round-trip tests are hermetic: they must run on a machine with
 no network and no clone of that repository. The repository is private, so a
 `GITHUB_TOKEN` with access to it is needed to refresh them.
 
-    commit  74f543e65bc18300c61a967cf6c3f13e228eabf9
-    date    2026-08-11T12:38:39Z
-    subject Merge pull request #45 from carp-dk/feat/test-protocol-cams2
+    commit  edee7366eccc919a23f43886796244a2938ecf2b
+    date    2026-11-20T16:02:38+01:00
+    subject Merge pull request #59 from carp-dk/feat/triplog
 
 Refresh them from a checkout of `carp_study_app_configurations` by copying each
 study's `carp/resources/protocol.json` here. Do not edit them by hand: they are

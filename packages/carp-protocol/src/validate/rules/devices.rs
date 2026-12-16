@@ -78,16 +78,10 @@ pub fn devices(protocol: &StudyProtocol, out: &mut Vec<Diagnostic>) {
 
 /// The API key of a service device, when it has a non-empty one.
 fn api_key(device: &Device) -> Option<&str> {
-    use crate::device::KnownDevice;
     let Device::Known(known) = device else {
         return None;
     };
-    let key = match known.as_ref() {
-        KnownDevice::WeatherService { api_key, .. }
-        | KnownDevice::AirQualityService { api_key, .. } => api_key.as_str(),
-        _ => return None,
-    };
-    (!key.trim().is_empty()).then_some(key)
+    known.api_key().filter(|key| !key.trim().is_empty())
 }
 
 /// Every connected device is reachable, and every connection resolves.

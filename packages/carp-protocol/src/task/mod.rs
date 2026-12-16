@@ -101,6 +101,10 @@ pub enum KnownTask {
         /// Estimated minutes to complete, shown on the card.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         minutes_to_complete: Option<u32>,
+        /// How long the task stays available before it expires, in
+        /// microseconds.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expire: Option<Micros>,
         /// Whether to raise a phone notification when the task appears.
         #[serde(default)]
         notification: bool,
@@ -138,6 +142,10 @@ pub enum KnownTask {
         core: TaskCore,
         #[serde(flatten)]
         app: AppTaskCore,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        minutes_to_complete: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        expire: Option<Micros>,
         #[serde(default)]
         notification: bool,
         /// Health metric names to read. Duplicates the `healthDataTypes` of

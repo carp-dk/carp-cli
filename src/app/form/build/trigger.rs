@@ -41,6 +41,11 @@ pub fn trigger(id: u32, trigger: &Trigger, protocol: &StudyProtocol) -> Form {
 /// The rows particular to one trigger kind.
 fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
     match trigger {
+        KnownTrigger::Delayed { delay, .. } => vec![
+            Field::new("delay", "After", FieldValue::Duration(*delay))
+                .with_help("Delay after sampling resumes before firing, e.g. 30s or 2m"),
+        ],
+
         KnownTrigger::Periodic { period, .. } => vec![
             Field::new("period", "Every", FieldValue::Duration(*period))
                 .with_help("Time between firings, e.g. 1h or 30m"),
@@ -74,6 +79,11 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
         } => vec![
             Field::new("cron", "Cron", FieldValue::Text(cron_expression.clone()))
                 .with_help("Five fields: minute hour day month weekday"),
+        ],
+
+        KnownTrigger::AppLifecycle { states, .. } => vec![
+            Field::new("states", "States", FieldValue::Text(states.join(", ")))
+                .with_help("Comma-separated app lifecycle states, e.g. resumed, paused"),
         ],
 
         KnownTrigger::UserTask {

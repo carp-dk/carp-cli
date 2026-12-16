@@ -41,3 +41,35 @@ fn a_diagnostic_reads_as_a_sentence() {
         "error: task \"Sleep\": has no measures (add at least one measure)"
     );
 }
+
+#[test]
+fn cams2_weather_and_air_quality_keys_are_checked_by_validation() {
+    let mut protocol = crate::StudyProtocol::new("Weather", "979b408d-784e-4b1b-bb1e-ff9204e072f3");
+    crate::builder::add_device(&mut protocol, crate::DeviceKind::Cams2Smartphone);
+    let weather_role =
+        crate::builder::add_device(&mut protocol, crate::DeviceKind::Cams2WeatherService);
+
+    // Without a key, a warning is reported.
+    let missing_warnings: Vec<_> = validate(&protocol)
+        .into_iter()
+        .filter(|d| d.message == "has no API key")
+        .collect();
+    assert_eq!(missing_warnings.len(), 1);
+
+    // Once populated on the CAMS 2.0 device, the warning clears.
+    let device = protocol
+        .connected_devices
+        .iter_mut()
+        .find(|d| d.role_name() == weather_role)
+        .unwrap();
+    if let crate::Device::Known(known) = device
+        && let Some(key) = known.api_key_mut()
+    {
+        *key = "test-api-key".to_owned();
+    }
+    assert!(
+        !validate(&protocol)
+            .into_iter()
+            .any(|d| d.message == "has no API key")
+    );
+}

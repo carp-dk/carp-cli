@@ -74,15 +74,14 @@ pub fn apply(protocol: &mut StudyProtocol, form: &Form, role: &str) -> Applied {
             .filter(|uuid| !uuid.is_empty())
             .map(str::to_owned)
             .collect();
+        let prefix = form.text("name_prefix");
+        scan.name_prefix = (!prefix.trim().is_empty()).then_some(prefix);
         scan.allow_duplicates = form.flag("allow_duplicates");
     }
 
     match known.as_mut() {
         KnownDevice::MovesenseDevice { device_type, .. } => {
             *device_type = form.text("device_type");
-        }
-        KnownDevice::Cams2PolarDevice { name_prefix, .. } => {
-            *name_prefix = form.text("name_prefix");
         }
         KnownDevice::CortriumDevice {
             device_type,
