@@ -37,13 +37,3 @@ fn the_history_is_bounded() {
     // The most recent states are the ones kept.
     assert_eq!(history.pop().unwrap().name, format!("state {}", DEPTH + 9));
 }
-
-#[test]
-fn clearing_forgets_everything() {
-    let mut history = History::default();
-    history.push(protocol("first"));
-    history.clear();
-
-    assert!(history.is_empty());
-    assert!(history.pop().is_none());
-}

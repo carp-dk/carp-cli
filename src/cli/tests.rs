@@ -39,25 +39,6 @@ fn bare_carp_asks_for_a_command() {
 #[test]
 fn protocol_subcommands_parse() {
     assert!(matches!(
-        parse(&["protocol", "sync"]).unwrap().command,
-        Command::Protocol {
-            command: Some(ProtocolCommand::Sync)
-        }
-    ));
-    assert!(matches!(
-        parse(&["protocol", "catalog"]).unwrap().command,
-        Command::Protocol {
-            command: Some(ProtocolCommand::Catalog)
-        }
-    ));
-    // The aliases the previous parser accepted still work.
-    assert!(matches!(
-        parse(&["protocol", "catalogue"]).unwrap().command,
-        Command::Protocol {
-            command: Some(ProtocolCommand::Catalog)
-        }
-    ));
-    assert!(matches!(
         parse(&["protocol", "validate", "study"]).unwrap().command,
         Command::Protocol {
             command: Some(ProtocolCommand::Check { .. })
@@ -106,14 +87,14 @@ fn a_missing_path_is_an_error() {
 #[test]
 fn global_flags_parse_wherever_they_are_written() {
     for arguments in [
-        &["--server", "https://dev.carp.dk", "protocol", "sync"][..],
-        &["protocol", "sync", "--server", "https://dev.carp.dk"][..],
+        &["--server", "https://dev.carp.dk", "protocol", "show", "p"][..],
+        &["protocol", "show", "p", "--server", "https://dev.carp.dk"][..],
     ] {
         let cli = parse(arguments).unwrap();
         assert!(matches!(
             cli.command,
             Command::Protocol {
-                command: Some(ProtocolCommand::Sync)
+                command: Some(ProtocolCommand::Show { .. })
             }
         ));
         assert_eq!(cli.global.server.as_deref(), Some("https://dev.carp.dk"));
@@ -144,7 +125,7 @@ fn a_deployment_can_be_named_instead_of_addressed() {
     assert_eq!(parse(&["tui"]).unwrap().global.environment, None);
 
     // The name is not validated here; carp-client owns which names exist.
-    let cli = parse(&["-e", "prod", "protocol", "sync"]).unwrap();
+    let cli = parse(&["-e", "prod", "protocol", "show", "p"]).unwrap();
     assert_eq!(cli.global.environment.as_deref(), Some("prod"));
 }
 

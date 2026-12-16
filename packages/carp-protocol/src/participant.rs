@@ -97,8 +97,8 @@ pub enum ParticipantAttribute {
 pub enum KnownParticipantAttribute {
     /// An input type CARP already knows how to render a form for.
     ///
-    /// The valid type names come from CAWS and CARP core rather than from this
-    /// crate; `carp-catalog` discovers the ones in use upstream.
+    /// The valid type names come from CAWS and CARP core rather than being
+    /// fixed in this crate.
     #[serde(
         rename = "dk.cachet.carp.common.application.users.ParticipantAttribute.DefaultParticipantAttribute"
     )]

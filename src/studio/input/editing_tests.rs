@@ -166,7 +166,6 @@ fn the_app_level_keys_are_passed_up() {
     assert_eq!(press(&mut studio, KeyCode::Char('o')), Request::Open);
     assert_eq!(press(&mut studio, KeyCode::Char('n')), Request::New);
     assert_eq!(press(&mut studio, KeyCode::Char('u')), Request::Upload);
-    assert_eq!(press(&mut studio, KeyCode::Char('S')), Request::SyncCatalog);
     assert_eq!(press(&mut studio, KeyCode::Esc), Request::Close);
 }
 

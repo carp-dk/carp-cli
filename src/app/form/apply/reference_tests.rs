@@ -271,6 +271,23 @@ fn a_malformed_cron_expression_is_refused() {
     ));
 }
 
+/// Health metrics are edited as a comma-separated line, dropping blank items.
+#[test]
+fn health_metrics_parse_from_comma_separated_text() {
+    let mut protocol = protocol();
+    let mut form = build::task(protocol.task("Health Task").unwrap());
+    form.selected = form
+        .fields
+        .iter()
+        .position(|field| field.key == "types")
+        .unwrap();
+    form.set_selected(" STEPS , , HEART_RATE ".to_owned());
+
+    assert_eq!(apply(&mut protocol, &form), Applied::Changed);
+    let written = serde_json::to_value(protocol.task("Health Task").unwrap()).unwrap();
+    assert_eq!(written["types"], serde_json::json!(["STEPS", "HEART_RATE"]));
+}
+
 /// Validation errors reported for a protocol, as readable lines.
 fn errors(protocol: &StudyProtocol) -> Vec<String> {
     carp_protocol::validate(protocol)

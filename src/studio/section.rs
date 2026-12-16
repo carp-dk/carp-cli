@@ -9,8 +9,7 @@
 //! The tabs of the protocol editor.
 //!
 //! The order is the order a protocol is built in: what it is, what it
-//! collects from, what it does, when, and to whom - then the two panes that
-//! are about the work rather than the protocol, the catalogue and the checks.
+//! collects from, what it does, when, and to whom - then the validation checks.
 
 /// One tab of the editor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,21 +26,18 @@ pub enum Section {
     Survey,
     /// Participant roles and the data expected of them.
     Participants,
-    /// The synced upstream vocabulary and its version.
-    Catalog,
     /// Validation findings.
     Checks,
 }
 
 impl Section {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 7] = [
         Self::Overview,
         Self::Devices,
         Self::Tasks,
         Self::Triggers,
         Self::Survey,
         Self::Participants,
-        Self::Catalog,
         Self::Checks,
     ];
 
@@ -53,7 +49,6 @@ impl Section {
             Self::Triggers => "Triggers",
             Self::Survey => "Survey",
             Self::Participants => "Participants",
-            Self::Catalog => "Catalog",
             Self::Checks => "Checks",
         }
     }
@@ -71,7 +66,6 @@ impl Section {
             Self::Triggers => "a add · e edit · x remove · t attach task · s save",
             Self::Survey => "a add step · e edit · x remove · J/K reorder · Esc back",
             Self::Participants => "a add role · A expect data · e edit · x remove",
-            Self::Catalog => "S sync · Enter use as template · r reload",
             Self::Checks => "r recheck · Enter go to the finding",
         }
     }

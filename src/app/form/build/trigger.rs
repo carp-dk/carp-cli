@@ -11,7 +11,7 @@
 use carp_protocol::StudyProtocol;
 use carp_protocol::trigger::{DayOfWeek, KnownTrigger, Recurrence, Trigger};
 
-use crate::app::form::{Choice, Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Choice, Field, FieldValue, Form, Subject};
 
 use super::device_choice;
 
@@ -85,10 +85,7 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
             Field::new(
                 "condition",
                 "When it is",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::UserTaskConditions,
-                    value: trigger_condition.clone(),
-                },
+                FieldValue::Text(trigger_condition.clone()),
             )
             .with_help("State the watched task has to reach, usually done"),
         ],
@@ -101,10 +98,7 @@ fn kind_fields(trigger: &KnownTrigger, protocol: &StudyProtocol) -> Vec<Field> {
             Field::new(
                 "measure_type",
                 "Watches measure",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::MeasureTypes,
-                    value: measure_type.clone(),
-                },
+                FieldValue::Text(measure_type.clone()),
             )
             .with_help("The matching condition is kept as authored and not edited here"),
         ],

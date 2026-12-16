@@ -47,7 +47,6 @@ pub mod section;
 
 use std::path::PathBuf;
 
-use carp_catalog::Catalog;
 use carp_protocol::validate::Diagnostic;
 use carp_protocol::{StudyProtocol, VersionTag};
 
@@ -57,19 +56,6 @@ use crate::app::form::{Form, apply};
 pub use history::History;
 pub use lists::Lists;
 pub use section::Section;
-
-/// What the catalogue pane is doing.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum CatalogState {
-    /// Nothing has been synced yet.
-    Absent,
-    /// A sync is in flight.
-    Syncing,
-    /// The catalogue is loaded.
-    Ready,
-    /// The last sync or load failed.
-    Failed(String),
-}
 
 /// The protocol editor's whole state.
 pub struct Studio {
@@ -84,15 +70,6 @@ pub struct Studio {
 
     pub section: Section,
     pub lists: Lists,
-
-    /// The upstream vocabulary, and how it is doing.
-    pub catalog: Catalog,
-    pub catalog_state: CatalogState,
-    /// The documents the catalogue was derived from, kept so a study can be
-    /// opened as a template without another download.
-    pub snapshot: Option<carp_catalog::Snapshot>,
-    /// A newer upstream commit, once a check has found one.
-    pub update_available: Option<carp_catalog::Commit>,
 
     /// The form overlay, when one is open.
     pub form: Option<Form>,
@@ -121,10 +98,6 @@ impl Studio {
             version_tag: VersionTag::initial(),
             section: Section::Overview,
             lists: Lists::default(),
-            catalog: Catalog::default(),
-            catalog_state: CatalogState::Absent,
-            snapshot: None,
-            update_available: None,
             form: None,
             picker: None,
             creating: None,

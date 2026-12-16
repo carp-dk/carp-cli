@@ -19,10 +19,10 @@
 
 pub mod create;
 
-use create::{create, device_rows, step_rows, task_rows, template_rows, trigger_rows};
+use create::{create, device_rows, step_rows, task_rows, trigger_rows};
 
 use crate::app::form::FieldValue;
-use crate::app::form::picker::{Picker, PickerKind, Row};
+use crate::app::form::picker::{Picker, Row};
 
 use super::{Section, Studio, actions};
 
@@ -33,8 +33,6 @@ pub enum Creating {
     Task,
     Trigger,
     SurveyStep,
-    /// A study from the catalogue, to start a protocol from.
-    Template,
 }
 
 /// Open the picker for adding something to `section`.
@@ -44,11 +42,6 @@ pub fn open_add(studio: &mut Studio) -> Option<String> {
         Section::Tasks => (Creating::Task, "add a task", task_rows()),
         Section::Triggers => (Creating::Trigger, "add a trigger", trigger_rows()),
         Section::Survey => (Creating::SurveyStep, "add a step", step_rows()),
-        Section::Catalog => (
-            Creating::Template,
-            "start from a study",
-            template_rows(studio),
-        ),
         Section::Participants => return actions::add_role(studio),
         Section::Overview | Section::Checks => {
             return Some("nothing to add here".to_owned());
@@ -60,7 +53,7 @@ pub fn open_add(studio: &mut Studio) -> Option<String> {
     }
 
     studio.creating = Some(creating);
-    studio.picker = Some(Picker::new(title, PickerKind::Create, rows, ""));
+    studio.picker = Some(Picker::new(title, rows, ""));
     None
 }
 
@@ -77,16 +70,6 @@ pub fn open_for_field(studio: &mut Studio) -> bool {
     };
 
     let picker = match &field.value {
-        FieldValue::Catalog { vocabulary, value } => {
-            let rows = Picker::rows_from_catalog(vocabulary.entries(&studio.catalog));
-            // A new measure type has to be enterable somewhere, and the
-            // picker is where the known ones are.
-            Picker::new(vocabulary.title(), PickerKind::Single, rows, value).allowing_free_text()
-        }
-        FieldValue::CatalogSet { vocabulary, values } => {
-            let rows = Picker::rows_from_catalog(vocabulary.entries(&studio.catalog));
-            Picker::multiple(vocabulary.title(), rows, values.clone())
-        }
         FieldValue::Choice { options, selected } => {
             let rows = options
                 .iter()
@@ -96,7 +79,7 @@ pub fn open_for_field(studio: &mut Studio) -> bool {
                 .get(*selected)
                 .map(|option| option.value.clone())
                 .unwrap_or_default();
-            Picker::new(field.label.clone(), PickerKind::Single, rows, &current)
+            Picker::new(field.label.clone(), rows, &current)
         }
         _ => return false,
     };
@@ -109,15 +92,6 @@ pub fn open_for_field(studio: &mut Studio) -> bool {
 /// Act on the open picker's result and close it.
 pub fn resolve(studio: &mut Studio) -> Option<String> {
     let picker = studio.picker.take()?;
-
-    // A multi-select hands back its whole set rather than one row.
-    if picker.kind == PickerKind::Multiple {
-        if let Some(form) = studio.form.as_mut() {
-            form.set_selected_many(picker.chosen);
-        }
-        return None;
-    }
-
     let value = picker.resolve()?;
 
     // A field picker only has to hand the value to the form.

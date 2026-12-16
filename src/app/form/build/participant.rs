@@ -11,7 +11,7 @@
 use carp_protocol::StudyProtocol;
 use carp_protocol::participant::{ExpectedParticipantData, ParticipantRole};
 
-use crate::app::form::{Choice, Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Choice, Field, FieldValue, Form, Subject};
 
 /// A participant role.
 pub fn participant_role(role: &ParticipantRole) -> Form {
@@ -68,12 +68,9 @@ pub fn expected_data(
             Field::new(
                 "input_data_type",
                 "Asks for",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::InputDataTypes,
-                    value: expected.input_data_type().to_owned(),
-                },
+                FieldValue::Text(expected.input_data_type().to_owned()),
             )
-            .with_help("What the participant is asked at enrolment"),
+            .with_help("What the participant is asked at enrolment, e.g. dk.cachet.carp.input.sex"),
             Field::new(
                 "assigned_to",
                 "Asked of",

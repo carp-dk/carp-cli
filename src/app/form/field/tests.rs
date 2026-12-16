@@ -83,14 +83,6 @@ fn untyped_fields_have_no_editable_text() {
             options: vec![Choice::new("a", "A")],
             selected: 0,
         },
-        FieldValue::Catalog {
-            vocabulary: Vocabulary::MeasureTypes,
-            value: String::new(),
-        },
-        FieldValue::CatalogSet {
-            vocabulary: Vocabulary::HealthDataTypes,
-            values: Vec::new(),
-        },
     ];
 
     for mut value in untyped {
@@ -134,54 +126,4 @@ fn opening_and_committing_a_field_unchanged_keeps_its_value() {
 #[test]
 fn empty_values_render_as_a_dash() {
     assert_eq!(FieldValue::Text(String::new()).display(), "—");
-    assert_eq!(
-        FieldValue::Catalog {
-            vocabulary: Vocabulary::MeasureTypes,
-            value: String::new()
-        }
-        .display(),
-        "—"
-    );
-    assert_eq!(
-        FieldValue::CatalogSet {
-            vocabulary: Vocabulary::HealthDataTypes,
-            values: Vec::new()
-        }
-        .display(),
-        "—"
-    );
-}
-
-/// A set says how many it holds once there is more than one, since the
-/// values themselves would not fit the row.
-#[test]
-fn a_set_summarises_itself() {
-    let set = |values: &[&str]| FieldValue::CatalogSet {
-        vocabulary: Vocabulary::HealthDataTypes,
-        values: values.iter().map(|value| (*value).to_owned()).collect(),
-    };
-
-    assert_eq!(set(&["STEPS"]).display(), "STEPS");
-    assert_eq!(set(&["STEPS", "WEIGHT"]).display(), "2 selected");
-}
-
-/// Every vocabulary must resolve to a list, or a picker would open empty with
-/// no way to tell whether that is a fault or an empty catalogue.
-#[test]
-fn every_vocabulary_resolves_to_a_catalogue_list() {
-    let catalog = carp_catalog::Catalog::default();
-    let vocabularies = [
-        Vocabulary::MeasureTypes,
-        Vocabulary::HealthDataTypes,
-        Vocabulary::InputDataTypes,
-        Vocabulary::AppTaskTypes,
-        Vocabulary::UserTaskConditions,
-        Vocabulary::UploadMethods,
-        Vocabulary::LocationAccuracies,
-    ];
-
-    for vocabulary in vocabularies {
-        assert!(vocabulary.entries(&catalog).is_empty());
-        assert!(!vocabulary.title().is_empty());
-    }
 }

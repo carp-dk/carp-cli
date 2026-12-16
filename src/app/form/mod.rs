@@ -32,7 +32,7 @@ pub mod field;
 pub mod picker;
 pub mod read;
 
-pub use field::{Choice, Field, FieldValue, Vocabulary};
+pub use field::{Choice, Field, FieldValue};
 
 /// What the form is doing with keystrokes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -237,7 +237,7 @@ impl Form {
             return;
         };
         match &mut field.value {
-            FieldValue::Catalog { value: current, .. } | FieldValue::Text(current) => {
+            FieldValue::Text(current) => {
                 *current = value;
                 self.dirty = true;
             }
@@ -248,20 +248,6 @@ impl Form {
                 }
             }
             _ => {}
-        }
-    }
-
-    /// Store a whole set in the selected field, as a multi-picker's result.
-    pub fn set_selected_many(&mut self, values: Vec<String>) {
-        if let Some(FieldValue::CatalogSet {
-            values: current, ..
-        }) = self
-            .fields
-            .get_mut(self.selected)
-            .map(|field| &mut field.value)
-        {
-            *current = values;
-            self.dirty = true;
         }
     }
 }

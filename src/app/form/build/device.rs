@@ -16,7 +16,7 @@
 
 use carp_protocol::device::{Device, KnownDevice};
 
-use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Field, FieldValue, Form, Subject};
 
 /// A device, showing only the settings its class actually has.
 ///
@@ -26,8 +26,6 @@ use crate::app::form::{Field, FieldValue, Form, Subject, Vocabulary};
 pub fn device(device: &Device) -> Form {
     let mut fields = vec![
         // Typed rather than picked: a role name is chosen, not looked up.
-        // The conventional names other studies use are listed in the Catalog
-        // tab instead of being pushed into an overlay here.
         Field::new(
             "role_name",
             "Role name",
@@ -58,12 +56,9 @@ fn class_fields(device: &KnownDevice) -> Vec<Field> {
             Field::new(
                 "accuracy",
                 "Accuracy",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::LocationAccuracies,
-                    value: location.accuracy.clone(),
-                },
+                FieldValue::Text(location.accuracy.clone()),
             )
-            .with_help("Higher accuracy costs more battery"),
+            .with_help("e.g. balanced, high, low; higher accuracy costs more battery"),
             Field::new(
                 "distance",
                 "Distance (m)",

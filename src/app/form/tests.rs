@@ -145,39 +145,12 @@ fn space_flips_a_toggle_and_steps_a_choice() {
 /// A picker writes its result into whichever field is selected.
 #[test]
 fn a_picker_result_lands_in_the_selected_field() {
-    let mut form = Form::new(
-        Subject::Task("Survey".to_owned()),
-        vec![Field::new(
-            "measure",
-            "Measure",
-            FieldValue::Catalog {
-                vocabulary: Vocabulary::MeasureTypes,
-                value: String::new(),
-            },
-        )],
-    );
+    let mut form = form();
+    form.move_selection(3);
 
-    form.set_selected("dk.cachet.carp.survey".to_owned());
-    assert_eq!(form.text("measure"), "dk.cachet.carp.survey");
+    form.set_selected("high".to_owned());
+    assert_eq!(form.text("accuracy"), "high");
     assert!(form.dirty);
-}
-
-#[test]
-fn a_multi_picker_result_replaces_the_whole_set() {
-    let mut form = Form::new(
-        Subject::Task("Health".to_owned()),
-        vec![Field::new(
-            "types",
-            "Metrics",
-            FieldValue::CatalogSet {
-                vocabulary: Vocabulary::HealthDataTypes,
-                values: vec!["STEPS".to_owned()],
-            },
-        )],
-    );
-
-    form.set_selected_many(vec!["WEIGHT".to_owned(), "HEIGHT".to_owned()]);
-    assert_eq!(form.set("types"), ["WEIGHT", "HEIGHT"]);
 }
 
 /// Reading a value that is not there must not panic or invent one.
@@ -187,7 +160,6 @@ fn absent_keys_read_as_empty() {
     assert_eq!(form.text("nonexistent"), "");
     assert!(!form.flag("nonexistent"));
     assert_eq!(form.integer("nonexistent"), None);
-    assert_eq!(form.set("nonexistent"), Vec::<String>::new());
 }
 
 /// A form with no fields must survive every operation, since a value with

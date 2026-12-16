@@ -504,10 +504,10 @@ jobs:
           # publish` waits for the index to carry each crate before returning,
           # so the next one can already depend on it.
           #
-          # The order is dependency order: protocol, then the two that use it,
-          # then the binary. `cargo publish --workspace` above verifies that
-          # this ordering is the right one.
-          for crate in carp-protocol carp-catalog carp-client carp-dk; do
+          # The order is dependency order: protocol, then client, then the
+          # binary. `cargo publish --workspace` above verifies that this
+          # ordering is the right one.
+          for crate in carp-protocol carp-client carp-dk; do
             echo "::group::$crate"
             if published "$crate" "$VERSION"; then
               # Left over from an earlier attempt at this same version. A

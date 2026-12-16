@@ -111,7 +111,7 @@ fn changing_task_resets_the_measure_cursor() {
     lists.sync(&protocol, None);
     lists.measures.select(Some(0));
 
-    lists.move_in(Section::Tasks, &protocol, None, 0, 0, 1);
+    lists.move_in(Section::Tasks, &protocol, None, 0, 1);
 
     assert_eq!(lists.tasks.selected(), Some(1));
     // The background task has no measures, so nothing is selected.

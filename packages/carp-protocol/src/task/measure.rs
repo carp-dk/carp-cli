@@ -11,9 +11,8 @@
 //! A measure names a *data stream type* - `dk.cachet.carp.location`,
 //! `dk.cachet.carp.survey` - and optionally overrides how it is sampled. The
 //! set of valid type names is not fixed by CARP core: each sampling package a
-//! study app links in contributes its own. That is why they are plain strings
-//! here and why the valid values are discovered by `carp-catalog` from the
-//! upstream configurations rather than being enumerated in this crate.
+//! study app links in contributes its own, which is why they are plain strings
+//! here rather than an enum.
 
 use serde::{Deserialize, Serialize};
 

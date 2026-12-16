@@ -44,8 +44,6 @@ pub enum Request {
     New,
     /// Upload the protocol to CAWS.
     Upload,
-    /// Download the upstream catalogue.
-    SyncCatalog,
     /// Ask for the version tag the next upload is filed under.
     SetVersionTag,
     /// Leave the editor.
@@ -98,7 +96,7 @@ fn section_key(studio: &mut Studio, key: KeyEvent) -> Request {
             studio.section = studio.section.previous();
             return Request::None;
         }
-        KeyCode::Char(digit @ '1'..='8') => {
+        KeyCode::Char(digit @ '1'..='7') => {
             if let Some(section) = Section::from_index(digit as usize - '1' as usize) {
                 studio.section = section;
             }
@@ -141,7 +139,6 @@ fn section_key(studio: &mut Studio, key: KeyEvent) -> Request {
         KeyCode::Char('o') => Request::Open,
         KeyCode::Char('n') => Request::New,
         KeyCode::Char('u') => Request::Upload,
-        KeyCode::Char('S') => Request::SyncCatalog,
         KeyCode::Char('v') => Request::SetVersionTag,
         KeyCode::Char('r') => {
             studio.recheck();
@@ -192,10 +189,6 @@ fn section_specific(studio: &mut Studio, key: KeyEvent) -> Request {
             KeyCode::Char('X') => notice(actions::remove_selected_expected(studio)),
             _ => Request::None,
         },
-        Section::Catalog => match key.code {
-            KeyCode::Enter => notice(use_selected_template(studio)),
-            _ => Request::None,
-        },
         Section::Overview => match key.code {
             KeyCode::Char('D') => {
                 studio.form = Some(crate::app::form::build::data_end_point(&studio.protocol));
@@ -205,20 +198,6 @@ fn section_specific(studio: &mut Studio, key: KeyEvent) -> Request {
         },
         _ => Request::None,
     }
-}
-
-/// Start from the template under the cursor in the catalogue pane.
-fn use_selected_template(studio: &mut Studio) -> Option<String> {
-    let index = studio.lists.templates.selected()?;
-    let study = studio.catalog.templates.get(index)?.study.clone();
-    studio.creating = Some(pickers::Creating::Template);
-    studio.picker = Some(crate::app::form::picker::Picker::new(
-        "start from a study",
-        crate::app::form::picker::PickerKind::Create,
-        vec![crate::app::form::picker::Row::new(&study, &study, "")],
-        &study,
-    ));
-    pickers::resolve(studio)
 }
 
 fn notice(message: Option<String>) -> Request {
@@ -232,13 +211,11 @@ fn notice(message: Option<String>) -> Request {
 fn scroll(studio: &mut Studio, delta: isize) {
     let survey_task = studio.survey_task_name();
     let checks = studio.diagnostics.len();
-    let templates = studio.catalog.templates.len();
     studio.lists.move_in(
         studio.section,
         &studio.protocol,
         survey_task.as_deref(),
         checks,
-        templates,
         delta,
     );
 }

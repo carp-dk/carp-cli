@@ -51,8 +51,7 @@ pub enum KnownSamplingConfiguration {
         /// How far forward to read, in microseconds.
         future: Micros,
         /// Health metric names, e.g. `STEPS`, `SLEEP_SESSION`. The valid set
-        /// comes from the `health` Flutter package and is surfaced by
-        /// `carp-catalog` rather than fixed here.
+        /// comes from the `health` Flutter package rather than being fixed here.
         health_data_types: Vec<String>,
     },
 

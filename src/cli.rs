@@ -37,7 +37,6 @@ ENVIRONMENT:
   CARP_DOWNLOAD_DIR     Where exports and study files are written
   CARP_PORTAL_URL       Base address of the CARP web portal
   CARP_ICONS            symbols (default), emoji or none
-  GITHUB_TOKEN          Access to the upstream configurations repository
 
 Each deployment keeps its own session and cache, keyed by host, so moving
 between them neither signs you out of the other nor mixes their studies.
@@ -407,11 +406,6 @@ pub enum ProtocolCommand {
         /// A protocol.json, or a study directory
         path: PathBuf,
     },
-    /// Download the upstream study configurations and record the commit
-    Sync,
-    /// Report what the stored catalogue holds, offline
-    #[command(visible_alias = "catalogue")]
-    Catalog,
     /// Open a protocol in the editor
     #[command(visible_alias = "open")]
     Edit {

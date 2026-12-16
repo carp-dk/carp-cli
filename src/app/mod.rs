@@ -47,12 +47,6 @@ pub struct App {
 
     /// The protocol editor, once it has been opened.
     pub studio: Option<crate::studio::Studio>,
-    /// The upstream catalogue, held here until the editor opens.
-    pub catalog: carp_catalog::Catalog,
-    /// The documents it was derived from, for the templates.
-    pub catalog_snapshot: Option<carp_catalog::Snapshot>,
-    /// A newer upstream commit, noticed before the editor opened.
-    pub catalog_update: Option<carp_catalog::Commit>,
 
     pub prompt: Option<Prompt>,
     pub status: Option<Status>,
@@ -87,9 +81,6 @@ impl App {
             downloads_table: ratatui::widgets::TableState::default(),
             history: Vec::new(),
             studio: None,
-            catalog: carp_catalog::Catalog::default(),
-            catalog_snapshot: None,
-            catalog_update: None,
             prompt: None,
             status: None,
             show_help: false,
@@ -108,10 +99,6 @@ impl App {
         tasks::load_cached_studies(self.cache.clone(), self.tx.clone());
         tasks::discover_portal(self.client.clone(), self.tx.clone());
         tasks::load_download_history(self.cache.clone(), self.tx.clone());
-        // The catalogue is read from disk at startup so the editor opens with
-        // suggestions, and upstream is asked once whether it has moved.
-        studio_tasks::load_catalog(self.config.data_dir.clone(), self.tx.clone());
-        studio_tasks::check_for_updates(self.config.data_dir.clone(), self.tx.clone());
 
         // Starting in the editor means there may be no CARP session at all, so
         // the study list is left until it is actually looked at. Loading it
@@ -255,13 +242,6 @@ impl App {
                 self.clear_loading(study_id.as_deref(), target);
                 self.status = Some(Status::error(error));
             }
-
-            Message::CatalogLoaded { catalog, snapshot } => {
-                self.set_catalog(*catalog, snapshot.map(|snapshot| *snapshot));
-            }
-            Message::CatalogMissing => {}
-            Message::CatalogFailed(error) => self.set_catalog_failed(error),
-            Message::CatalogUpdateAvailable(commit) => self.set_catalog_update(*commit),
 
             Message::ProtocolSaved(path) => self.protocol_saved(path),
             Message::ProtocolOpened { protocol, path } => self.protocol_opened(*protocol, path),

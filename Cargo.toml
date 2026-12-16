@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "packages/carp-protocol",
-    "packages/carp-catalog",
     "packages/carp-client",
     "packages/carp-python",
 ]
@@ -31,7 +30,6 @@ uuid = { version = "1", features = ["v4", "serde"] }
 # what a local build uses; the version is what cargo substitutes when
 # publishing, and without it crates.io refuses the upload.
 carp-protocol = { path = "packages/carp-protocol", version = "0.2.1" }
-carp-catalog = { path = "packages/carp-catalog", version = "0.2.1" }
 carp-client = { path = "packages/carp-client", version = "0.2.1" }
 
 [package]
@@ -61,12 +59,11 @@ name = "carp"
 path = "src/main.rs"
 
 [dependencies]
-# Workspace packages: the CARP client, the protocol domain model and the
-# upstream catalogue. Everything that talks to CARP lives in carp-client, so
-# the Python extension module can link against the same code.
+# Workspace packages: the CARP client and the protocol domain model.
+# Everything that talks to CARP lives in carp-client, so the Python extension
+# module can link against the same code.
 carp-client.workspace = true
 carp-protocol.workspace = true
-carp-catalog.workspace = true
 
 # Terminal UI
 ratatui = { version = "0.30.2", optional = true }

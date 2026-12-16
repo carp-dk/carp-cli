@@ -56,11 +56,6 @@ impl History {
     pub fn is_empty(&self) -> bool {
         self.states.is_empty()
     }
-
-    /// Forget everything, as opening another protocol does.
-    pub fn clear(&mut self) {
-        self.states.clear();
-    }
 }
 
 #[cfg(test)]

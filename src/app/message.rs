@@ -96,18 +96,6 @@ pub enum Message {
         error: String,
     },
 
-    /// The stored catalogue, and the documents it was derived from.
-    CatalogLoaded {
-        catalog: Box<carp_catalog::Catalog>,
-        snapshot: Option<Box<carp_catalog::Snapshot>>,
-    },
-    /// No catalogue has been downloaded yet.
-    CatalogMissing,
-    /// Loading or syncing the catalogue failed.
-    CatalogFailed(String),
-    /// Upstream has moved past the stored catalogue.
-    CatalogUpdateAvailable(Box<carp_catalog::Commit>),
-
     /// A protocol was written to disk.
     ProtocolSaved(PathBuf),
     /// A protocol was read from disk.

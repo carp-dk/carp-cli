@@ -70,18 +70,6 @@ pub(super) fn picker_key(studio: &mut Studio, key: KeyEvent) -> Request {
             }
             Request::None
         }
-        // Space ticks a row in a multi-select. Elsewhere it is an ordinary
-        // character, since a filter may legitimately contain one.
-        KeyCode::Char(' ') => {
-            if let Some(picker) = studio.picker.as_mut() {
-                if picker.kind == crate::app::form::picker::PickerKind::Multiple {
-                    picker.toggle_selected();
-                } else {
-                    picker.push(' ');
-                }
-            }
-            Request::None
-        }
         KeyCode::Char(character) => {
             if let Some(picker) = studio.picker.as_mut() {
                 picker.push(character);

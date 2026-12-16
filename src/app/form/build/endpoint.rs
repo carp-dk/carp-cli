@@ -17,7 +17,7 @@
 use carp_protocol::StudyProtocol;
 use carp_protocol::application_data::{DataEndPoint, KnownDataEndPoint};
 
-use crate::app::form::{Choice, Field, FieldValue, Form, Subject, Vocabulary};
+use crate::app::form::{Choice, Field, FieldValue, Form, Subject};
 
 /// The `dataEndPoint` of the protocol's study-app settings.
 pub fn data_end_point(protocol: &StudyProtocol) -> Form {
@@ -43,10 +43,7 @@ pub fn data_end_point(protocol: &StudyProtocol) -> Form {
             Field::new(
                 "upload_method",
                 "Upload as",
-                FieldValue::Catalog {
-                    vocabulary: Vocabulary::UploadMethods,
-                    value: upload_method.clone(),
-                },
+                FieldValue::Text(upload_method.clone()),
             )
             .with_help("stream sends data continuously; file uploads archives"),
             Field::new("name", "Endpoint name", FieldValue::Text(name.clone()))
