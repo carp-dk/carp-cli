@@ -137,12 +137,14 @@ jobs:
           # there is nothing to go wrong.
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
-          # macos-latest is arm64; the x86_64 slice cross-compiles on it
-          # because the Xcode SDK carries headers for both architectures.
+          # Built on Intel macOS runners (`macos-15-intel`) to avoid GitHub's
+          # congested standard macOS arm64 pool; the aarch64 slice
+          # cross-compiles cleanly because the Xcode SDK carries headers and
+          # stubs for both architectures.
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
           - target: x86_64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
@@ -311,7 +313,7 @@ jobs:
   # wheel is loadable by every CPython from 3.11 up, so the matrix is platforms
   # rather than platforms × interpreter versions.
   wheels:
-    name: wheel ${{ matrix.target }}
+    name: wheel ${{ matrix.name || matrix.target }}
     needs: [gate, test]
     runs-on: ${{ matrix.os }}
     # As with the binaries: a missing wheel stops the release either way, so
@@ -330,10 +332,15 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
             manylinux: auto
-          - target: aarch64-apple-darwin
-            os: macos-latest
-          - target: x86_64-apple-darwin
-            os: macos-latest
+          # Both macOS slices share one Intel macOS runner: avoids GitHub's
+          # congested macOS arm64 pool and keeps the release (3 macOS jobs)
+          # plus CI (2 macOS jobs) within the 5-concurrent-macOS-runner limit.
+          # x86_64 runs pytest natively; aarch64 cross-compiles against the
+          # universal Xcode SDK and is checked with lipo, otool and codesign.
+          - name: apple-darwin
+            target: x86_64-apple-darwin
+            cross_target: aarch64-apple-darwin
+            os: macos-15-intel
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
@@ -343,7 +350,6 @@ jobs:
         with:
           python-version: "3.14"
       - uses: astral-sh/setup-uv@v10.4.2
-        if: matrix.target != 'x86_64-apple-darwin'
 
       - name: Build the wheel
         uses: PyO3/maturin-action@v1
@@ -353,12 +359,9 @@ jobs:
           working-directory: packages/carp-python
           args: --release --out dist --locked
 
-      # Proves the wheel imports and passes its tests before it is published.
-      # Skipped only where the runner cannot run what it just built: the
-      # x86_64 macOS wheel is cross-compiled on an ARM mac. Every other target
-      # is now built on its own architecture.
+      # Proves the native wheel imports and passes its tests before it is
+      # published. Runs before any cross-compiled wheel is added to `dist/`.
       - name: Test it
-        if: matrix.target != 'x86_64-apple-darwin'
         shell: bash
         working-directory: packages/carp-python
         run: |
@@ -368,9 +371,58 @@ jobs:
           uv pip install --system --python "$py" pytest pandas
           python -m pytest tests -q
 
+      - name: Build the cross-compiled macOS wheel
+        if: matrix.cross_target != ''
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.cross_target }}
+          working-directory: packages/carp-python
+          args: --release --out dist --locked
+
+      # An Intel runner cannot execute an arm64 wheel, so inspect the Mach-O
+      # directly: expected architecture, only Apple system dylibs, and an
+      # ad-hoc linker signature (required by Apple Silicon).
+      - name: Verify the cross-compiled macOS wheel
+        if: matrix.cross_target != ''
+        shell: bash
+        working-directory: packages/carp-python
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          expected_arch=$([ "${{ matrix.cross_target }}" = "aarch64-apple-darwin" ] && echo "arm64" || echo "x86_64")
+          wheels=(dist/*_"$expected_arch".whl)
+          if [ "${#wheels[@]}" -ne 1 ]; then
+            echo "::error::expected 1 $expected_arch wheel in dist/, found ${#wheels[@]}"
+            ls -la dist/
+            exit 1
+          fi
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          unzip -q "${wheels[0]}" -d "$tmpdir"
+          so=$(find "$tmpdir" -name '_carp*.so' | head -n 1)
+          if [ -z "$so" ]; then
+            echo "::error::no _carp*.so found inside ${wheels[0]}"
+            exit 1
+          fi
+          archs=$(lipo -archs "$so")
+          echo "Mach-O archs: $archs"
+          [ "$archs" = "$expected_arch" ]
+          otool -L "$so"
+          install_id=$(otool -D "$so" | tail -n +2 | xargs)
+          while IFS= read -r line; do
+            dep=$(awk '{print $1}' <<<"$line")
+            if [ "$dep" != "$install_id" ] && [[ "$dep" != /usr/lib/* ]] && [[ "$dep" != /System/Library/* ]]; then
+              echo "::error::unexpected non-system dylib dependency: $dep"
+              exit 1
+            fi
+          done < <(otool -L "$so" | tail -n +2)
+          if [ "$expected_arch" = "arm64" ]; then
+            codesign -dv "$so"
+          fi
+
       - uses: actions/upload-artifact@v6
         with:
-          name: python-wheel-${{ matrix.target }}
+          name: python-wheel-${{ matrix.name || matrix.target }}
           path: packages/carp-python/dist/*.whl
           if-no-files-found: error
           retention-days: 7

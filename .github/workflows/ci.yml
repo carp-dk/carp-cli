@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # The image carries shellcheck, so every `run:` block is checked too.
-      - uses: docker://rhysd/actionlint:1.7.7
+      - uses: docker://rhysd/actionlint:1.7.11
         with:
           args: -color
 
